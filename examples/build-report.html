@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Widget | Shunter example report</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f4;--surface:#fff;--soft:#f0f2ed;--text:#202b28;--muted:#64716b;--line:#dce2db;--green:#17684e;--green-bg:#e5f2e9;--red:#b63240;--red-bg:#fbecef;--amber:#8b6020;--amber-bg:#fff2d6;--accent:#297563;--console:#17211f;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:0 4px 22px #20362806}
+
+[data-theme=dark]{color-scheme:dark;--bg:#131b18;--surface:#1b2520;--soft:#253029;--text:#e3eae4;--muted:#a3b2a8;--line:#344239;--green:#8ad6ad;--green-bg:#263c30;--red:#ff9aab;--red-bg:#432a31;--amber:#e9c080;--amber-bg:#403721;--accent:#8ad6ad;--console:#101814;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:none}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+button,a,input,select{outline-offset:4px}
+button{color:inherit}
+button:disabled{cursor:default;opacity:.45}
+a{color:var(--green)}
+button{background:none;border:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:36px;font-weight:650;letter-spacing:-1.3px;line-height:1.2}
+h2{font-size:18px;font-weight:600;letter-spacing:-.3px}
+h3{font-size:14px;font-weight:600}
+small,.small{font-size:12px}
+.muted{color:var(--muted)}
+.mono,code,pre{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.passed{color:var(--green);background:var(--green-bg)}
+.failed{color:var(--red);background:var(--red-bg)}
+.skipped{color:var(--muted);background:var(--soft)}
+.ignored{color:var(--amber);background:var(--amber-bg)}
+.btn{padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:12px}
+.btn:hover{background:var(--soft)}
+.btn[aria-pressed=true]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.quiet{padding:5px;color:var(--muted);font-size:12px}
+.quiet:hover{color:var(--text)}
+[hidden]{display:none!important}
+
+.specimen{padding:8px 30px;background:var(--soft);border-bottom:1px solid var(--line);font-size:12px}
+.specimen select{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:2px 6px;color:var(--text)}
+.brandbar{max-width:1510px;margin:auto;padding:21px 36px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.4px;font-size:19px}
+.mark{background:var(--green);color:var(--surface);border-radius:7px;width:29px;height:29px;display:grid;place-items:center;font:700 18px Consolas,monospace}
+.brandbar .divider{height:20px;width:1px;background:var(--line);margin:0 7px}
+.container{max-width:1438px;margin:auto;padding:22px 36px 35px}
+.run-heading{align-items:flex-start}
+.run-heading h1{margin:11px 0 10px}
+.run-heading .run-id{font-size:12px;letter-spacing:0;color:var(--muted);margin-left:9px}
+.heading-meta{margin-top:17px;text-align:right}
+.heading-meta .small{margin-top:5px}
+.stats{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.4fr;margin-top:30px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:0 23px;border-left:1px solid var(--line)}
+.stat:first-child{padding-left:0;border:0}
+.stat-value{font-size:26px;font-weight:600;letter-spacing:-.8px;margin-top:4px}
+.stat-value .unit{font-size:15px;color:var(--muted);font-weight:400;letter-spacing:0}
+.stat .small{margin-top:3px}
+.outcomes{display:flex;gap:3px;margin-top:10px;height:5px;width:100%;max-width:180px}
+.outcomes span{border-radius:2px;background:var(--green);height:100%}
+.outcomes .bad{background:var(--red)}
+.outcomes .skip{background:var(--line)}
+
+.tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);margin-top:24px}
+.tab{padding:13px 0;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px}
+.tab[aria-selected=true]{border-bottom-color:var(--green);color:var(--text);font-weight:600}
+.tab .count{margin-left:5px;color:var(--red)}
+.panel{padding-top:23px}
+.failure-strip{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;background:var(--red-bg);border-radius:7px;padding:14px 17px;margin-bottom:20px}
+.failure-strip h3{color:var(--red)}
+.failure-strip .small{margin-top:3px}
+.failure-strip .btn{background:var(--surface);flex-shrink:0}
+.workspace{display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.outline{border-right:1px solid var(--line);padding:18px 10px}
+.outline-title{padding:0 8px 13px}
+.filter-row{padding:0 8px 12px;gap:5px}
+.filter-row button{font-size:11px;padding:5px 8px}
+.search{display:block;width:calc(100% - 16px);margin:0 8px 14px;padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font-size:12px}
+.tree-node{display:grid;grid-template-columns:17px minmax(0,1fr) 44px;align-items:center;gap:6px;width:100%;padding:8px 8px 8px calc(9px + var(--depth)*15px);text-align:left;border-radius:5px;position:relative;font-size:12px}
+.tree-node:hover{background:var(--soft)}
+.tree-node[aria-current=true]{background:var(--green-bg)}
+.tree-node .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-node .duration{text-align:right;color:var(--muted);font-size:11px}
+.status-icon{color:var(--green);text-align:center;font-size:13px;font-weight:600}
+.status-icon.failed-icon{color:var(--red)}
+.status-icon.ignored-icon{color:var(--amber)}
+.status-icon.skipped-icon{color:var(--muted)}
+.tree-group{font-weight:600}
+.tree-root{padding:4px 9px 11px;font-size:12px;font-weight:600}
+.tree-foot{padding:18px 8px 0;color:var(--muted);font-size:11px}
+.detail{min-width:0}
+.detail-top{padding:21px 23px 18px;border-bottom:1px solid var(--line)}
+.task-metrics{color:var(--muted);font-size:12px;gap:17px}
+.task-copy-link{margin-left:auto}
+.error-summary{margin:17px 23px 0;padding:13px 15px;background:var(--red-bg);border-left:3px solid var(--red);border-radius:0 5px 5px 0;font-size:12px;overflow-wrap:anywhere}
+.error-summary strong{display:block;color:var(--red);margin-bottom:3px}
+.console-wrap{padding:19px 23px 23px}
+.console-toolbar{margin-bottom:10px}
+.console-toolbar h3{font-size:12px}
+.console-toolbar .btn{padding:4px 8px;font-size:11px}
+.console{background:var(--console);color:var(--console-text);border-radius:7px;overflow:hidden}
+.console-command{padding:15px 18px;border-bottom:1px solid #ffffff12;overflow-wrap:anywhere;font-size:12px}
+.console-command .prompt{color:#8ddcb2;margin-right:9px}
+.console-directory{color:var(--console-muted);font-size:11px;margin-bottom:6px}
+.console-output{padding:12px 0 17px;overflow:auto;max-height:calc(100vh - 220px)}
+.log-line{display:flex;min-width:max-content;font:12px/1.9 "Cascadia Code",Consolas,monospace;padding:0 18px 0 0;white-space:pre}
+.line-number{display:inline-block;flex:0 0 45px;text-align:right;padding-right:17px;color:var(--console-muted);user-select:none}
+.log-line.error-line{background:#ef6b7d18}
+.log-line.warning-line{background:#e9c08024}
+.log-line.good-line .line-text{color:#8ddcb2}
+.log-line.dim-line .line-text{color:var(--console-muted)}
+.console-toolbar .row{flex-wrap:wrap}
+.verdict{margin:16px 0;padding:18px 22px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.verdict.failed{border-color:var(--red);background:var(--red-bg)}
+.verdict.passed{border-color:var(--green);background:var(--green-bg)}
+.verdict h2{margin:0 0 7px;font-size:20px}
+.verdict p{margin:0 0 10px}
+.failure-excerpt{max-height:250px;overflow:auto;padding:12px;background:var(--console);color:var(--console-text);font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.console-output.wrap .log-line{min-width:0;white-space:pre-wrap}
+.console-output.wrap .line-text{min-width:0;overflow-wrap:anywhere}
+.console-footer{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:9px 17px;border-top:1px solid #ffffff12;font-size:11px;color:var(--console-muted)}
+.task-info{margin-top:17px;border-top:1px solid var(--line);padding-top:13px;font-size:12px}
+.task-info summary{cursor:pointer;color:var(--muted)}
+.task-info dl{display:grid;grid-template-columns:115px minmax(0,1fr);gap:7px 15px}
+.task-info dt{color:var(--muted)}
+.task-info dd{margin:0;overflow-wrap:anywhere}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px}
+.flow-children{margin:20px 23px}
+.flow-child{border-bottom:1px solid var(--line);padding:12px 0;width:100%;text-align:left}
+.section-intro{margin-bottom:22px}
+.section-intro p{margin-top:6px;color:var(--muted);font-size:13px}
+.failure-list{display:grid;gap:15px}
+.failure-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.failure-card .card-body{padding:20px}
+.failure-card pre{margin:15px 0 0;padding:15px;background:var(--console);color:#ffa7b3;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:5px}
+.failure-card .path{color:var(--muted);font-size:12px;margin-bottom:7px}
+.failure-card .card-bottom{padding:10px 20px;background:var(--soft);font-size:12px}
+.timing-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:30px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:25px}
+.timing-summary .context-path{margin:8px 0 0}
+.timing-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:38px}
+.chart-head{margin-bottom:18px}
+.gantt-axis,.gantt-row{display:grid;grid-template-columns:145px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:12px}
+.gantt-axis{color:var(--muted);font-size:11px;margin-bottom:9px}
+.ticks{display:flex;justify-content:space-between}
+.gantt-row{padding:10px 0}
+.gantt-row .label{padding-left:calc(var(--depth)*13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt-track{height:19px;position:relative;background:repeating-linear-gradient(to right,var(--line) 0,var(--line) 1px,transparent 1px,transparent 25%)}
+.gantt-bar{position:absolute;left:var(--start);width:var(--width);height:12px;top:3px;border-radius:2px;background:var(--green);opacity:.7}
+.gantt-bar.group-bar{height:5px;top:7px;opacity:.4}
+.gantt-bar.bad-bar{background:var(--red);opacity:.9}
+.gantt-bar.skip-bar{background:var(--muted);min-width:3px}
+.gantt-row:hover{background:var(--soft);border-radius:4px}
+.rank{margin:18px 0}
+.rank .row{font-size:12px;margin-bottom:7px}
+.rank-track{height:6px;background:var(--soft);border-radius:2px}
+.rank-bar{height:100%;background:var(--green);border-radius:2px}
+.timing-note{font-size:12px;color:var(--muted);margin-top:23px;max-width:680px}
+.machine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.machine-group{padding:18px 0;border-top:1px solid var(--line)}
+.machine-group dl{display:grid;gap:14px;margin:20px 0 0}
+.machine-group dt{font-size:11px;color:var(--muted);margin-bottom:3px}
+.machine-group dd{margin:0;font-size:13px;overflow-wrap:anywhere}
+.note{padding:14px 17px;background:var(--soft);border-radius:5px;font-size:12px;color:var(--muted);margin-top:24px}
+.footer{padding-top:25px;font-size:11px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.brandbar{padding-top:14px;padding-bottom:14px}
+.container{padding-top:10px}
+.stats{margin-top:20px;padding-top:16px;padding-bottom:16px}
+.tabs{margin-top:16px}
+.panel{padding-top:18px}
+.failure-strip{margin-bottom:16px}
+.detail-top{padding-top:17px;padding-bottom:15px}
+.tree{position:relative}
+.tree-entry{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;padding-left:calc(2px + var(--depth)*13px)}
+.tree-node{padding:8px 4px;grid-template-columns:15px minmax(0,1fr) 43px;gap:4px}
+.fold{padding:3px 0;color:var(--muted);font-size:12px;width:16px;min-height:28px}
+.fold:hover{color:var(--text)}
+.outcomes .warn{background:var(--amber)}
+
+@media(min-width:1250px){
+}
+
+@media(max-width:1000px){.container{padding:16px 23px 30px}
+.brandbar{padding:20px 23px}
+.workspace{grid-template-columns:255px minmax(0,1fr)}
+.timing-grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stat{padding:0 13px}
+.stat-value{font-size:23px}
+}
+
+@media(max-width:720px){.specimen{padding:8px 17px}
+.brandbar{padding:17px;align-items:flex-start}
+.brandbar .file-label{display:none}
+.brandbar .divider{display:none}
+.container{padding:16px 17px 26px}
+h1{font-size:30px}
+.heading-meta{text-align:left;margin-top:0}
+.run-heading{gap:15px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0;margin-top:23px}
+.stat:nth-child(3){border:0;padding-left:0}
+.stat-value{font-size:24px}
+.tabs{gap:21px;overflow-x:auto}
+.tab{white-space:nowrap}
+.workspace{grid-template-columns:minmax(0,1fr)}
+.outline{border-right:0;border-bottom:1px solid var(--line)}
+.tree{max-height:240px;overflow-y:auto}
+.tree-foot{display:none}
+.detail-top{padding:19px 17px}
+.console-wrap{padding:17px}
+.error-summary{margin-left:17px;margin-right:17px}
+.failure-strip{flex-direction:column;gap:10px}
+.failure-strip .btn{align-self:flex-start}
+.machine-grid{grid-template-columns:1fr;gap:10px}
+.timing-summary{gap:15px;grid-template-columns:1fr}
+.gantt-axis,.gantt-row{grid-template-columns:112px minmax(0,1fr) 43px;gap:7px;font-size:11px}
+.timing-grid{gap:25px}
+.footer{gap:8px}
+.brandbar .row{gap:6px}
+}
+
+@media print{.specimen,.brandbar button,.filter-row,.search,.console-toolbar button{display:none}
+.container{max-width:none;padding:0}
+.workspace{display:block}
+.outline{display:none}
+.console-output{max-height:none}
+.panel[hidden]{display:block!important}
+.tabs{display:none}
+.panel{break-inside:avoid}
+.console{print-color-adjust:exact}
+}
+
+.workspace{grid-template-columns:330px minmax(0,1fr)}
+.outline{min-width:0}
+.tree{max-height:690px;overflow:auto}
+.tree-entry{padding-left:calc(2px + min(var(--depth),4)*12px)}
+.tree-node{grid-template-columns:14px minmax(0,1fr) 40px}
+.tree-node .name{display:flex;flex-direction:column;gap:1px}
+.tree-node .node-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-node .source-name{font:10px/1.5 Consolas,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grouped-link{display:block;width:calc(100% - 22px);margin:7px 0 9px 22px;text-align:left;padding:9px;color:var(--green);background:var(--green-bg);border-radius:5px;font-size:11px}
+.grouped-link:hover{filter:brightness(.97)}
+.context-path{font-size:12px;line-height:1.75;margin-bottom:10px;overflow-wrap:anywhere}
+.crumb{font-size:inherit;color:var(--muted);padding:0;text-align:left;overflow-wrap:anywhere;max-width:100%}
+button.crumb:hover{text-decoration:underline;color:var(--green)}
+.current-task-name{color:var(--text);font-weight:500}
+.source-tag{display:inline-block;font:11px/1.6 Consolas,monospace;color:var(--green);padding:2px 6px;background:var(--green-bg);border-radius:4px;overflow-wrap:anywhere}
+.loop-body{padding:20px 23px}
+.loop-summary{display:flex;gap:27px;flex-wrap:wrap;margin-bottom:20px}
+.loop-summary .number{font-size:24px;font-weight:600;letter-spacing:-.6px}
+.loop-summary .label{font-size:11px;color:var(--muted)}
+.iteration-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(23px,1fr));gap:4px;margin:12px 0 9px}
+.iteration-cell{height:20px;border-radius:3px;background:var(--green-bg);color:var(--green);font:10px/1 Consolas,monospace;padding:0}
+.iteration-cell.failed-cell{background:var(--red);color:var(--surface)}
+.iteration-cell.ignored-cell{background:var(--amber);color:var(--surface)}
+.iteration-cell:hover{outline:2px solid var(--green);outline-offset:1px}
+.iteration-cell[aria-current=true]{outline:2px solid var(--text);outline-offset:1px}
+.legend{font-size:11px;color:var(--muted);gap:15px}
+.swatch{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:5px;background:var(--green-bg)}
+.swatch.bad{background:var(--red)}
+.swatch.warn{background:var(--amber)}
+.loop-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.control-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.control-group .btn{font-size:11px;padding:5px 8px}
+.loop-controls label{font-size:11px;color:var(--muted)}
+.loop-controls select,.jump input{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:4px 5px;font-size:11px;max-width:150px}
+.jump input{width:60px}
+.loop-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;table-layout:fixed}
+.loop-table th{text-align:left;color:var(--muted);font-size:11px;font-weight:400;padding:9px 7px;border-bottom:1px solid var(--line)}
+.loop-table td{padding:11px 7px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+.loop-table th:nth-child(1){width:65px}
+.loop-table th:nth-child(3){width:68px}
+.loop-table th:nth-child(4){width:58px}
+.loop-table .target-main{display:block;font-weight:500}
+.loop-table .target-sub{display:block;color:var(--muted);font:11px/1.7 Consolas,monospace}
+.loop-table .open-iteration{font-size:11px;padding:4px 0;color:var(--green)}
+.loop-table .status-label{display:block;font-size:10px;color:var(--muted)}
+.pagination{margin-top:14px;font-size:11px;gap:7px}
+.pagination .btn{font-size:11px;padding:5px 9px}
+.iteration-navigation{margin:17px 23px 0;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.iteration-navigation .btn{font-size:11px;padding:4px 7px}
+.iteration-navigation .row{gap:6px}
+.loop-note{font-size:11px;color:var(--muted);margin-top:15px}
+.timing-box{margin:24px 0;padding:20px 0;border-top:1px solid var(--line)}
+.distribution{display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:18px}
+.distribution button{padding:0;flex:1;min-width:0;height:var(--height);background:var(--green);opacity:.7;border-radius:2px 2px 0 0}
+.distribution button.failure-bar{background:var(--red);opacity:1}
+.distribution button:hover{opacity:1;outline:2px solid var(--text)}
+.distribution-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:7px}
+.scope-callout{padding:13px 15px;background:var(--soft);font-size:12px;border-radius:5px;margin-top:18px;overflow-wrap:anywhere}
+.failure-card .path{overflow-wrap:anywhere}
+.stat-value{font-size:24px}
+.previous-specimen{color:var(--muted);font-size:11px}
+.flow-child .child-text{min-width:0;flex:1}
+.flow-child .source-tag{font-size:10px;margin-top:4px}
+.detail-top .source-tag{margin-top:4px}
+.context-path .path-separator{color:var(--muted);font-size:10px;margin:0 6px}
+.task-metrics{gap:12px}
+.timing-table-summary{font-size:12px;color:var(--muted);margin:10px 0}
+.gantt-axis,.gantt-row{grid-template-columns:145px minmax(0,1fr) 68px}
+.tree-scope{padding:0 8px 10px;font-size:11px;color:var(--muted)}
+
+@media(max-width:1100px){.workspace{grid-template-columns:290px minmax(0,1fr)}
+.loop-body{padding:18px 17px}
+.loop-summary{gap:18px}
+.loop-table th:nth-child(1){width:48px}
+.loop-table th:nth-child(3){width:52px}
+.loop-table th:nth-child(4){width:40px}
+}
+
+@media(max-width:720px){.workspace{grid-template-columns:minmax(0,1fr)}
+.tree{max-height:275px}
+.loop-body{padding:17px}
+.loop-table{font-size:11px}
+.loop-table td,.loop-table th{padding:9px 3px}
+.loop-table th:nth-child(1){width:40px}
+.loop-table th:nth-child(3){width:45px}
+.loop-table th:nth-child(4){width:34px}
+.loop-table .target-sub{font-size:10px}
+.loop-summary{gap:19px}
+.loop-summary .number{font-size:21px}
+.iteration-map{grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:3px}
+.iteration-navigation{margin-left:17px;margin-right:17px}
+.gantt-axis,.gantt-row{grid-template-columns:100px minmax(0,1fr) 55px}
+.timing-summary{grid-template-columns:1fr 1fr}
+.timing-summary>:last-child{grid-column:1/-1}
+.source-tag{font-size:10px}
+.distribution{gap:1px}
+.loop-table .pill{font-size:10px;padding:2px 4px}
+.stat-value{font-size:22px}
+}
+
+@media(max-width:720px){.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 18px}
+.tab{font-size:12px;padding:10px 0}
+}
+
+
+#report-app[hidden] { display:none!important; }
+.input-note{font-size:12px;color:var(--muted);margin-top:8px;max-width:800px}
+.input-section{margin-top:26px}
+.input-scope{margin-top:12px;border:1px solid var(--line);background:var(--surface);border-radius:7px;overflow:hidden}
+.input-scope summary{padding:12px 16px;cursor:pointer;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.input-scope-body{padding:0 16px 16px}
+.input-toolbar{margin:14px 0 10px;gap:10px}
+.input-toolbar label{max-width:100%;flex:1}
+.input-search{width:100%;max-width:360px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text);font-size:12px}
+.input-table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.input-table th,.input-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.input-table th{font-weight:600;color:var(--muted);font-size:11px}
+.input-table th:first-child{width:20%}
+.input-table th:last-child{width:17%}
+.input-value{font-family:Consolas,monospace;line-height:1.65}
+.input-source{color:var(--muted)}
+.input-redacted{color:var(--muted);font-style:italic}
+@media(max-width:580px){.input-table thead{display:none}
+.input-table,.input-table tbody,.input-table tr,.input-table td{display:block;width:100%}
+.input-table tr{border-bottom:1px solid var(--line);padding:9px 0}
+.input-table td{border:0;padding:4px 0}
+.input-table td::before{content:attr(data-label);display:block;font:11px/1.5 "Segoe UI",sans-serif;color:var(--muted);margin-bottom:2px}
+.input-toolbar{align-items:stretch}.input-scope-body{padding:0 12px 12px}}
+#flow-static-report { padding:20px 0; overflow-wrap:anywhere; }
+#flow-static-report details { padding:12px; margin:8px 0; background:var(--surface); border:1px solid var(--line); border-radius:5px; }
+#flow-static-report pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+#flow-static-report dt { color:var(--muted); }
+#flow-static-report dd { margin:0 0 8px; }
+.console-annotation { padding:4px 17px; color:var(--console-muted); font:12px/1.7 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.output-more { margin:12px 0 0; }
+.output-more .btn { margin-right:10px; }
+.context-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px; margin-top:20px; }
+.context-grid dt { color:var(--muted); font-size:12px; margin-bottom:5px; }
+.context-grid dd { margin:0; overflow-wrap:anywhere; font-size:13px; }
+.artifact-list { padding-left:20px; overflow-wrap:anywhere; }
+.test-case { padding:13px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.test-case pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--soft); padding:12px; }
+.no-data { padding:20px 0; color:var(--muted); }
+.resource-usage { margin:20px 0; padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--surface); }
+.resource-usage summary { cursor:pointer; font-weight:600; }
+.resource-summary,.resource-readout { font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
+.resource-chart { display:block; width:100%; height:auto; margin-top:18px; color:var(--text); }
+.resource-chart:focus { outline:2px solid var(--accent); outline-offset:3px; }
+.resource-label { fill:currentColor; font:12px "Segoe UI",sans-serif; }
+.resource-axis { fill:none; stroke:var(--line); }
+.resource-cpu { fill:var(--accent); opacity:.65; }
+.resource-memory-fill { fill:#8c69c9; opacity:.16; }
+.resource-selection { fill:currentColor; opacity:.06; pointer-events:none; }
+.resource-memory { stroke:#8c69c9; stroke-width:2; }
+.resource-memory-range { fill:#8c69c9; opacity:.25; }
+.resource-attempt { stroke:var(--muted); opacity:.4; stroke-dasharray:3 4; }
+.resource-cursor { stroke:var(--text); opacity:.7; stroke-width:1; }
+@media print { #report-app { display:none!important; } #flow-static-report[hidden] { display:block!important; } }
+.ansi-red { color:#ffa7b3; } .ansi-green { color:#8ddcb2; } .ansi-yellow { color:#e9c080; }
+.ansi-blue { color:#9abdf8; } .ansi-magenta { color:#d8a9f0; } .ansi-cyan { color:#8cdbdf; }
+.ansi-white { color:#e8eee9; } .ansi-black { color:#a3afa7; } .ansi-bold { font-weight:700; }
+@media(max-width:720px) { .context-grid { grid-template-columns:1fr; } }
+
+.resource-processes { margin:16px 0; padding:12px; border:1px solid var(--line); border-radius:7px; overflow-x:auto; }
+.resource-process-row { display:grid; grid-template-columns:minmax(190px,1fr) 100px 80px 95px 95px 125px; gap:10px; align-items:center; min-width:740px; padding:7px 4px; font-size:12px; border-bottom:1px solid var(--line); }
+.resource-process-row span { overflow-wrap:anywhere; }
+.resource-process-header { font-weight:600; color:var(--muted); }
+.resource-process-ended { color:var(--muted); }
+.resource-process-branch > summary { list-style-position:inside; }
+.resource-process-branch > summary .resource-process-row { display:inline-grid; width:calc(100% - 22px); }
+.resource-process-children { padding-left:18px; }
+
+.output-filter{display:block;margin:-6px 8px 12px;font-size:11px;color:var(--muted)}.console-search{min-width:125px;max-width:190px;padding:4px 7px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text);font-size:11px}.log-line.search-hit{outline:1px solid #f2d35e;background:#6b591c55}
+
+.outline-disclosure>summary{display:none}.keyboard-shortcuts{margin-top:12px;font-size:11px}.keyboard-shortcuts summary{cursor:pointer;color:var(--muted)}.keyboard-shortcuts p{margin-top:5px}.outline-disclosure summary{font-weight:600;color:var(--muted)}
+@media(max-width:720px){.outline-disclosure>summary{display:block;padding:0 8px 12px;cursor:pointer}.outline-disclosure[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}.outline{padding:14px 10px}.console-toolbar{align-items:flex-start}.console-toolbar>.row{min-width:0;max-width:100%;gap:5px}.console-toolbar .btn{white-space:normal}.console-search{flex:1;min-width:90px}}
+
+.timing-gantt{min-width:0}.slowest-tasks{min-width:0}.previous-run-input{max-width:100%;margin:10px 0}.previous-run-summary{margin:5px 0 12px;overflow-wrap:anywhere}.slowest-list{margin:0;padding-left:22px}.slowest-item{padding:6px 0;border-bottom:1px solid var(--line)}.slowest-open{display:grid;width:100%;grid-template-columns:minmax(0,1fr);gap:3px;text-align:left;font-size:12px}.slowest-name{font-weight:600;overflow-wrap:anywhere}
+
+.output-group{display:block;width:calc(100% - 24px);margin:7px 12px;padding:7px 9px;border:1px solid #ffffff24;border-radius:4px;color:var(--console-text);background:#ffffff0a;text-align:left;font:11px/1.5 Consolas,monospace}.output-group[aria-expanded=true]{color:#a9dec1}.output-group:hover{background:#ffffff16}
+
+@media(max-width:720px){.outline-title h3{display:none}}
+
+</style>
+</head>
+<body>
+<header class="brandbar"><div class="row"><span class="brand"><span class="mark" aria-hidden="true">s</span> shunter</span><span class="divider"></span><span class="muted small file-label mono" id="book-name"></span></div><div class="row"><span class="muted small">Run report</span><button class="btn" id="theme" hidden>Dark theme</button></div></header>
+<main class="container">
+<div id="report-app" hidden>
+<section class="run-heading row spread" aria-label="Run summary"><div><div class="eyebrow">Flow execution report</div><h1><span id="flow-name"></span> <span class="run-id mono" id="run-id"></span></h1><div class="row small muted" id="run-subtitle"></div></div><div class="heading-meta"><span class="pill" id="run-status"></span><div class="small muted" id="run-description"></div></div></section>
+<section class="stats" id="stats" aria-label="Run metrics"></section>
+<section class="verdict" id="verdict" aria-label="Run verdict"></section>
+<nav class="tabs" role="tablist" aria-label="Report sections"><button class="tab" id="tab-log" role="tab" aria-selected="true" aria-controls="panel-log">Execution</button><button class="tab" id="tab-failures" role="tab" aria-selected="false" aria-controls="panel-failures">Failures <span class="count" id="failure-count"></span></button><button class="tab" id="tab-timing" role="tab" aria-selected="false" aria-controls="panel-timing">Timing</button><button class="tab" id="tab-variables" role="tab" aria-selected="false" aria-controls="panel-variables">Variables</button><button class="tab" id="tab-machine" role="tab" aria-selected="false" aria-controls="panel-machine">Machine &amp; context</button><button class="tab" id="tab-artifacts" role="tab" aria-selected="false" aria-controls="panel-artifacts" hidden>Artifacts</button><button class="tab" id="tab-tests" role="tab" aria-selected="false" aria-controls="panel-tests" hidden>Test results</button></nav>
+<section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+<div class="failure-strip" id="failure-strip"><div><h3 id="failure-title">Two tasks failed. The run continued.</h3><p class="small" id="failure-description">Stop on Failure was off for these tasks. Both failures are collected below.</p></div><button class="btn" id="review-failures">Review failures <span aria-hidden="true">↗</span></button></div>
+<div class="workspace"><aside class="outline" aria-label="Flow task outline"><details class="outline-disclosure" open><summary>Flow outline</summary><div class="outline-title row spread"><h3>Flow outline</h3><span class="small muted" id="task-count"></span></div><div class="filter-row row"><button class="btn" id="filter-all" aria-pressed="true">All tasks</button><button class="btn" id="filter-failed" aria-pressed="false">Failed only</button></div><label><span class="sr">Find a task</span><input class="search" id="search" type="search" placeholder="Find a task or iteration…"></label><label class="output-filter"><input id="search-output" type="checkbox"> Include output in search</label><div class="tree-root row spread"><span id="tree-root-name"></span><span class="muted num" id="tree-duration"></span></div><div class="tree" id="tree"></div><p class="tree-foot">Each selection is a specific execution.<br>Successful iterations are grouped when needed.</p></details></aside><article class="detail" id="detail" aria-live="polite"></article></div>
+</section>
+<section class="panel" id="panel-failures" role="tabpanel" aria-labelledby="tab-failures" hidden></section>
+<section class="panel" id="panel-timing" role="tabpanel" aria-labelledby="tab-timing" hidden></section>
+<section class="panel" id="panel-artifacts" role="tabpanel" aria-labelledby="tab-artifacts" hidden></section>
+<section class="panel" id="panel-tests" role="tabpanel" aria-labelledby="tab-tests" hidden></section>
+<section class="panel" id="panel-variables" role="tabpanel" aria-labelledby="tab-variables" hidden></section>
+<section class="panel" id="panel-machine" role="tabpanel" aria-labelledby="tab-machine" hidden>
+
+</section>
+<footer class="footer row spread"><span>Made with Shunter <span aria-hidden="true">/</span> A run worth reading.</span><span>Self-contained HTML report</span></footer>
+</div>
+<section id="flow-static-report"><h2>Build Widget</h2><p>Run ID: demo-1043</p><p>Result: Failed</p><p>Working directory: .</p><details id="flow-inputs"><summary>Variables</summary><h3>Flow variables: Build Widget</h3><p>build.flowbook — Run start</p><table><thead><tr><th>Name</th><th>Flowbook value</th><th>Expanded starting value</th><th>Source</th></tr></thead><tbody><tr><td>RunId</td><td>Not declared</td><td>demo-1043</td><td>CLI override</td></tr></tbody></table><h3>Machine settings</h3><p></p><table><thead><tr><th>Key</th><th>Specified value</th><th>Resolved value</th></tr></thead><tbody></tbody></table></details><details open><summary>Prepare workspace — Passed (Duration: 00:00:00)</summary><p>Created directory /workspace/widget\dist.</p><p>Build Widget / 0</p><p>Working directory: </p><pre></pre><p>Environment: </p><pre class="console-annotation">&gt; Create directory 'dist'.</pre><pre class="console-annotation">= finished: passed</pre></details>
+<details open><summary>Compile application — Passed (Duration: 00:00:00)</summary><p>Build Widget / 1</p><p>Working directory: </p><pre>python -m compileall src</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -m compileall src</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">Listing 'src'...
+Compiling 'src\\widget.py'...
+</pre><pre class="console-annotation">= exit code 0</pre></details>
+<details open><summary>Run smoke check — Passed (Duration: 00:00:00)</summary><p>Build Widget / 2</p><p>Working directory: </p><pre>python -c &quot;from src.widget import greet; print(greet('Ada'))&quot;</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -c &quot;from src.widget import greet; print(greet('Ada'))&quot;</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">Hello, Ada!
+</pre><pre class="console-annotation">= exit code 0</pre></details>
+<details open><summary>Run unit tests — Failed (Duration: 00:00:00)</summary><p>Command exited with code 1.</p><p>Build Widget / 3</p><p>Working directory: </p><pre>python -m unittest discover -s tests -v</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -m unittest discover -s tests -v</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL
+test_greeting (test_widget.WidgetTests.test_greeting) ... ok
+
+======================================================================
+FAIL: test_config_version (test_widget.WidgetTests.test_config_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;/workspace/widget\tests\test_widget.py&quot;, line 11, in test_config_version
+    self.assertEqual(CONFIG_VERSION, 3, &quot;Config version must match the release schema&quot;)
+AssertionError: 2 != 3 : Config version must match the release schema
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (failures=1)
+</pre><pre class="console-annotation console-failed">= exit code 1 (expected 0)</pre></details>
+</section>
+</main>
+
+<script id="flow-run-data" type="application/json">{"schemaVersion":1,"workflowName":"Build Widget","workflowId":"build","runId":"demo-1043","ciProvider":"","ciBuildUrl":"","durationMs":583,"tasks":[{"taskName":"Prepare workspace","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":3,"stopOnFailure":true,"failRunOnFailure":false,"failureMessage":"Created directory /workspace/widget\\dist.","taskId":"prepare","taskPath":"0","status":"Passed","timedOut":false,"executionId":1,"parentExecutionId":0,"iterations":[],"command":"","description":"Create directory 'dist'.","workingDirectory":"","consoleHeader":[{"label":"","value":"Create directory 'dist'."}],"consoleFooter":"finished: passed","output":"","environment":[],"startedAt":"2026-11-25 22:54:18","finishedAt":"2026-11-25 22:54:18","durationMs":2,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":0},{"taskName":"Compile application","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"stopOnFailure":true,"failRunOnFailure":false,"failureMessage":"","taskId":"compile","taskPath":"1","status":"Passed","timedOut":false,"executionId":3,"parentExecutionId":0,"iterations":[],"command":"python -m compileall src","description":"Shell command: 'python -m compileall src'.","workingDirectory":"","consoleHeader":[{"label":"$","value":"python -m compileall src"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"Listing 'src'...\r\nCompiling 'src\\\\widget.py'...\r\n","environment":[],"startedAt":"2026-11-25 22:54:18","finishedAt":"2026-11-25 22:54:18","durationMs":217,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":2,"expectedExitCode":0,"exitCode":0},{"taskName":"Run smoke check","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"stopOnFailure":true,"failRunOnFailure":false,"failureMessage":"","taskId":"smoke","taskPath":"2","status":"Passed","timedOut":false,"executionId":5,"parentExecutionId":0,"iterations":[],"command":"python -c \"from src.widget import greet; print(greet('Ada'))\"","description":"Shell command: 'python -c \"from src.widget import greet; print(greet('Ada'))\"'.","workingDirectory":"","consoleHeader":[{"label":"$","value":"python -c \"from src.widget import greet; print(greet('Ada'))\""},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"Hello, Ada!\r\n","environment":[],"startedAt":"2026-11-25 22:54:18","finishedAt":"2026-11-25 22:54:18","durationMs":101,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":220,"expectedExitCode":0,"exitCode":0},{"taskName":"Run unit tests","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"stopOnFailure":true,"failRunOnFailure":false,"failureMessage":"Command exited with code 1.","taskId":"unit-tests","taskPath":"3","status":"Failed","timedOut":false,"executionId":7,"parentExecutionId":0,"iterations":[],"command":"python -m unittest discover -s tests -v","description":"Shell command: 'python -m unittest discover -s tests -v'.","workingDirectory":"","consoleHeader":[{"label":"$","value":"python -m unittest discover -s tests -v"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 1 (expected 0)","output":"test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL\r\ntest_greeting (test_widget.WidgetTests.test_greeting) ... ok\r\n\r\n======================================================================\r\nFAIL: test_config_version (test_widget.WidgetTests.test_config_version)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"/workspace/widget\\tests\\test_widget.py\", line 11, in test_config_version\r\n    self.assertEqual(CONFIG_VERSION, 3, \"Config version must match the release schema\")\r\nAssertionError: 2 != 3 : Config version must match the release schema\r\n\r\n----------------------------------------------------------------------\r\nRan 2 tests in 0.002s\r\n\r\nFAILED (failures=1)\r\n","environment":[],"startedAt":"2026-11-25 22:54:18","finishedAt":"2026-11-25 22:54:19","durationMs":260,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":322,"expectedExitCode":0,"exitCode":1}],"workflowFile":"build.flowbook","inputs":{"flows":[{"workflowFile":"build.flowbook","workflowId":"build","workflowName":"Build Widget","capturedAt":"Run start","executionId":0,"values":[{"name":"RunId","group":"Run inputs","source":"CLI override","state":"available","sensitive":false,"specified":null,"expanded":"demo-1043"}]}],"settings":{"file":"","source":"default values","values":[]}},"errorsOnly":false,"ignoredFailureCount":0,"failOnIgnoredFailures":false,"failRunOnTaskFailureCount":0,"runStatus":"Failed","runFailure":{"executionId":7,"workflowFile":"build.flowbook","workflowId":"build","taskPath":"3","message":"Command exited with code 1."},"artifacts":[],"junitArtifacts":[],"testResults":[],"testResultErrors":[],"context":[{"label":"Run ID","value":"demo-1043","code":true},{"label":"Run status","value":"Failed","code":false},{"label":"Run mode","value":"Run Flow","code":false},{"label":"Workflow","value":"Build Widget","code":false},{"label":"Working directory","value":".","code":true},{"label":"Variables","value":"1","code":false},{"label":"Started","value":"2026-11-25 22:54:18","code":false},{"label":"Finished","value":"2026-11-25 22:54:19","code":false}]}</script>
+<script>
+/* Single-file report UI. All run-provided text is inserted as text, never HTML. */
+(() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const embedded = $('flow-run-data')?.textContent.trim();
+    const run = embedded && embedded !== 'null' ? JSON.parse(embedded) : window.FLOW_SAMPLE_RUN;
+    if (!run || !Array.isArray(run.tasks)) return; // Leave the static report visible.
+    let storedTheme = null;
+    try { storedTheme = localStorage.getItem('shunter-report-theme'); } catch {}
+    const initialTheme = storedTheme === 'dark' || storedTheme === 'light' ? storedTheme
+        : window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = initialTheme;
+    const state = {selected: null, failedOnly: !!run.errorsOnly, query: '', consoleQuery: '', wrap: true,
+        collapsed: new Set(), expandedGroups: new Map(), outputMatches: new Map(), loopViews: new Map(), rowLimit: 200};
+    const nodes = [], byId = new Map(), children = new Map(), byExecution = new Map();
+    const context = new Map((run.context || []).map(entry => [entry.label, entry.value]));
+    const rootName = run.workflowName || run.workflowId || 'Flow';
+    const fileName = path => String(path || '').replaceAll('\\', '/').split('/').at(-1);
+    const fmt = seconds => {
+        if (seconds < 1) return `${Math.round(seconds * 1000)} ms`;
+        if (seconds < 60) return `${Number(seconds.toFixed(2))} s`;
+        const rounded = Math.round(seconds);
+        return rounded < 3600 ? `${Math.floor(rounded / 60)}m ${String(rounded % 60).padStart(2, '0')}s`
+            : `${Math.floor(rounded / 3600)}h ${Math.floor(rounded % 3600 / 60)}m`;
+    };
+    function status(value) {
+        const text = String(value || '').toLowerCase();
+        if (/complete|passed|^ok$/.test(text)) return 'passed';
+        if (/fail|stopped/.test(text)) return 'failed';
+        if (/cancel/.test(text)) return 'cancelled';
+        if (/skip|not.run/.test(text)) return 'skipped';
+        if (/running|pending|paused/.test(text)) return 'running';
+        return 'unknown';
+    }
+    function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+    }
+    function button(text, cls, action) {
+        const node = el('button', cls, text); node.type = 'button'; node.onclick = action; return node;
+    }
+    function add(node) {nodes.push(node); byId.set(node.id, node); children.set(node.id, []); return node;}
+    function pathOf(node) {
+        const path = [], seen = new Set();
+        while (node && !seen.has(node.id)) {seen.add(node.id); path.unshift(node); node = byId.get(node.parent);}
+        return path;
+    }
+    function badge(node) {
+        const label = node.raw?.stopReason === 'user' ? 'Stopped'
+            : node.status === 'passed' ? 'Passed' : node.status === 'failed' ? 'Failed'
+            : node.status === 'cancelled' ? 'Cancelled' : node.status === 'skipped' ? 'Skipped'
+            : node.raw?.status || (node.status === 'running' ? 'Running' : 'Unknown');
+        return el('span', `pill ${node.status}`, `${node.status === 'passed' ? '✓' : node.status === 'failed' ? '✕' : '−'} ${label}${node.raw?.timedOut ? ' · Timed out' : ''}`);
+    }
+    const rawNodes = run.tasks.map((raw, index) => {
+        const id = raw.executionId && !byExecution.has(String(raw.executionId)) ? `execution-${raw.executionId}` : `task-${index + 1}`;
+        const node = add({id, raw, order: index, name: raw.taskName || raw.taskId || 'Task',
+            kind: raw.workflowCall ? 'flow' : raw.loop ? 'loop' : 'task', parent: null,
+            status: status(raw.status), source: raw.workflowFile || '',
+            duration: Math.max(0, Number(raw.durationMs) || 0) / 1000, start: null, end: null});
+        if (raw.executionId) byExecution.set(String(raw.executionId), node);
+        return node;
+    });
+    const stamps = rawNodes.map(node => Date.parse(node.raw.startedAt || '')).filter(Number.isFinite);
+    const firstStamp = stamps.length ? stamps.reduce((first, value) => Math.min(first, value), Infinity) : null;
+    let cursor = 0;
+    rawNodes.forEach((node, index) => {
+        const raw = node.raw, stamp = Date.parse(raw.startedAt || '');
+        node.start = Number.isFinite(raw.startedOffsetMs) ? raw.startedOffsetMs / 1000
+            : firstStamp !== null && Number.isFinite(stamp) ? Math.max(0, (stamp - firstStamp) / 1000) : null;
+        const parent = byExecution.get(String(raw.parentExecutionId)) || rawNodes[raw.parentIndex];
+        node.parent = parent && parent !== node ? parent.id : null;
+        if (node.start === null) {
+            // Old reports have only clock times. Do not invent a nested sum.
+            node.start = parent && parent.order < index ? parent.start : cursor;
+        }
+        node.start = Number.isFinite(node.start) ? node.start : 0;
+        node.end = node.start + node.duration;
+        if (!parent) cursor = Math.max(cursor, node.end);
+    });
+    // Defensively break invalid parent cycles from imported/older JSON.
+    const done = new Set();
+    for (const node of rawNodes) {
+        const chain = new Set(); let current = node;
+        while (current && !done.has(current.id)) {
+            if (chain.has(current.id)) {current.parent = null; break;}
+            chain.add(current.id); current = byId.get(current.parent);
+        }
+        chain.forEach(id => done.add(id));
+    }
+    // Iterations are views over actual execution records, not fake task records.
+    // Reparent only direct children of their loop; called Flows keep their tree.
+    for (const node of rawNodes) {
+        let previousIteration = null;
+        const parentWasMissing = !node.parent;
+        for (const frame of node.raw.iterations || []) {
+            let loop = byExecution.get(String(frame.loopExecutionId));
+            if (!loop) {
+                const loopId = `missing-loop-${frame.loopExecutionId}`;
+                loop = byId.get(loopId) || add({id: loopId, name: 'For each', kind: 'loop',
+                    parent: previousIteration?.id || null, source: node.source, order: node.order,
+                    duration: 0, start: null, end: null, status: 'unknown'});
+            }
+            loop.kind = 'loop';
+            const id = `iteration-${loop.id}-${frame.index}`;
+            const iteration = byId.get(id) || add({id, kind: 'iteration', name: frame.label || `Iteration ${Number(frame.index) + 1}`,
+                index: Number(frame.index) + 1, count: Number(frame.count), parent: loop.id, source: node.source,
+                order: node.order, duration: 0, start: null, end: null, status: 'unknown'});
+            if (node.parent === loop.id || parentWasMissing) node.parent = iteration.id;
+            previousIteration = iteration;
+        }
+    }
+    for (const node of nodes) {
+        if (node.parent && byId.has(node.parent)) children.get(node.parent).push(node);
+        else node.parent = null;
+    }
+    const roots = nodes.filter(node => !node.parent);
+    const ordered = [], pending = [...roots].reverse();
+    while (pending.length) {
+        const node = pending.pop(); ordered.push(node);
+        children.get(node.id).sort((a, b) => a.order - b.order);
+        pending.push(...[...children.get(node.id)].reverse());
+    }
+    [...ordered].reverse().forEach(node => {
+        const descendants = children.get(node.id);
+        if (node.kind === 'task' && descendants.length) node.kind = 'block';
+        node.hasFailure = node.status === 'failed' || descendants.some(child => child.hasFailure);
+        if (!node.raw) {
+            const starts = descendants.map(child => child.start).filter(Number.isFinite);
+            const ends = descendants.map(child => child.end).filter(Number.isFinite);
+            node.start = starts.length ? Math.min(...starts) : 0;
+            node.end = ends.length ? Math.max(...ends) : node.start;
+            node.duration = Math.max(0, node.end - node.start);
+            node.status = node.hasFailure ? 'failed' : descendants.some(child => child.status === 'cancelled') ? 'cancelled'
+                : descendants.some(child => child.status === 'running') ? 'running'
+                : descendants.every(child => child.status === 'skipped') ? 'skipped' : 'passed';
+        }
+        node.leafFailure = !!node.raw && node.status === 'failed' && !descendants.some(child => child.hasFailure);
+        node.failureCount = (node.leafFailure ? 1 : 0) + descendants.reduce((sum, child) => sum + child.failureCount, 0);
+        if (node.kind === 'flow') node.callSource = descendants.find(child => child.source)?.source || node.source;
+    });
+    for (const node of ordered) {
+        node.path = pathOf(node);
+        node.searchText = node.path.map(part => `${part.name} ${part.source} ${part.kind === 'iteration' ? `iteration ${part.index}` : ''}`).join(' ').toLowerCase();
+    }
+    const leafTasks = rawNodes.filter(node => !children.get(node.id).length);
+    const failures = rawNodes.filter(node => node.leafFailure);
+    const total = Math.max(0, Number(run.durationMs) / 1000 || rawNodes.reduce((last, node) => Math.max(last, node.end), 0));
+    const finalText = run.runStatus || context.get('Run status') || 'Snapshot';
+    const finalStatus = status(finalText);
+    const errorMessage = run.errorMessage || context.get('Run error') || '';
+    const outputCache = new WeakMap();
+    function classify(line) {
+        if (/(?:^|[\s:])(?:error|failed|traceback|assertionerror|segmentation fault|exit code)\b|fatal error|CMake Error|\bMSB\d+\b|\bLNK\d+\b|\bC\d{4}\b|scons: \*\*\*|npm ERR!/i.test(line)) return 'error';
+        if (/\b(warning|warn)\b/i.test(line)) return 'warning';
+        if (/\b(passed|success|completed|ok)\b/i.test(line)) return 'good';
+        if (!line.trim() || /^\s*(?:\.+|[-=]{3,})\s*$/.test(line)) return 'dim';
+        return '';
+    }
+    function outputInfo(node) {
+        if (outputCache.has(node.raw)) return outputCache.get(node.raw);
+        const lines = String(node.raw.output || '').split('\n');
+        if (lines.at(-1) === '') lines.pop();
+        const errors = [], warnings = [];
+        lines.forEach((line, index) => {
+            const kind = classify(line);
+            if (kind === 'error') errors.push(index);
+            if (kind === 'warning') warnings.push(index);
+        });
+        const tail = [];
+        for (let index = lines.length - 1; index >= 0 && tail.length < 12; index--) {
+            if (lines[index].trim()) tail.unshift(index);
+        }
+        const excerptLines = errors.length && !tail.includes(errors[0]) ? [errors[0], ...tail] : tail;
+        const excerpt = excerptLines.map(index => `${index + 1}: ${lines[index].slice(0, 240)}`).join('\n');
+        const groups = [], activeGroups = [];
+        const beginGroup = (kind, label, index) => {activeGroups.push({kind, label: label || kind, start: index});};
+        const endGroup = (kind, index) => {
+            const found = activeGroups.findLastIndex(group => group.kind === kind);
+            if (found < 0) {return;}
+            const group = activeGroups.splice(found, 1)[0];
+            group.end = index; group.containsError = errors.some(line => line >= group.start && line <= group.end); groups.push(group);
+        };
+        let cmakeConfigure = false, cmakeGenerate = false, sconsRead = false, msbuildBuild = false;
+        for (let index = 0; index < lines.length; index++) {
+            const line = lines[index];
+            let match;
+            if ((match = line.match(/^::group::(.*)$/))) {beginGroup('github', match[1], index);}
+            else if (/^::endgroup::/.test(line)) {endGroup('github', index);}
+            else if (!sconsRead && /^scons: Reading SConscript files/.test(line)) {sconsRead = true; beginGroup('scons', 'SCons configuration', index);}
+            else if (sconsRead && /^scons: done reading SConscript files/.test(line)) {sconsRead = false; endGroup('scons', index);}
+            else if (!cmakeConfigure && /^-- (?:The .+ compiler identification|Configuring)/.test(line)) {cmakeConfigure = true; beginGroup('cmake-configure', 'CMake configure', index);}
+            else if (cmakeConfigure && /^-- Configuring (?:done|incomplete)/.test(line)) {cmakeConfigure = false; endGroup('cmake-configure', index);}
+            else if (!cmakeGenerate && /^-- Generating/.test(line)) {cmakeGenerate = true; beginGroup('cmake-generate', 'CMake generate', index);}
+            else if (cmakeGenerate && /^-- Build files have been written to:/.test(line)) {cmakeGenerate = false; endGroup('cmake-generate', index);}
+            else if (!msbuildBuild && /^Build started /.test(line)) {msbuildBuild = true; beginGroup('msbuild-build', 'MSBuild', index);}
+            else if (msbuildBuild && /^Build (?:succeeded|FAILED)\./.test(line)) {msbuildBuild = false; endGroup('msbuild-build', index);}
+            else if ((match = line.match(/^Project "(.+)" on node \d+/)) && !activeGroups.some(group => group.kind === 'msbuild-project')) {beginGroup('msbuild-project', match[1], index);}
+            else if (/^Done Building Project /.test(line)) {endGroup('msbuild-project', index);}
+        }
+        for (const group of activeGroups) {group.end = Math.max(group.start, lines.length - 1); group.containsError = errors.some(line => line >= group.start); groups.push(group);}
+        groups.sort((left, right) => left.start - right.start || right.end - left.end);
+        const finalLinkerSummary = errors.find(index => /\bLNK1120\b/.test(lines[index]));
+        const info = {lines, errors, warnings, groups, excerpt, focus: finalLinkerSummary ?? errors[0] ?? Math.max(0, lines.length - 12)};
+        outputCache.set(node.raw, info);
+        return info;
+    }
+    function failureReason(node) {
+        return node.raw.timedOut ? `Timed out after ${fmt(node.duration)}`
+            : node.raw.exitCode !== undefined ? `Exit code ${node.raw.exitCode}`
+            : node.raw.failureMessage || 'Failed';
+    }
+    function showExcerpt(host, node) {
+        const info = outputInfo(node);
+        if (info.excerpt) host.append(el('pre', 'failure-excerpt', info.excerpt));
+        host.append(button('Show in console', 'btn', () => {
+            select(node.id, true, info.focus + 1);
+            document.querySelector('#detail .console-output .focus-line')?.scrollIntoView({block:'center'});
+        }));
+    }
+    const initialHash = new URLSearchParams(location.hash.slice(1));
+    const initialId = initialHash.get('execution');
+    const initialLine = Number(initialHash.get('line')) || 0;
+    state.line = initialLine;
+    state.selected = byId.has(initialId) ? initialId : failures[0]?.id
+        || [...leafTasks].sort((a, b) => b.duration - a.duration)[0]?.id || roots[0]?.id || null;
+    ordered.filter(node => children.get(node.id).length).forEach(node => state.collapsed.add(node.id));
+    roots.forEach(node => state.collapsed.delete(node.id));
+    [...failures, byId.get(state.selected)].filter(Boolean).forEach(node => node.path.forEach(part => state.collapsed.delete(part.id)));
+
+    function switchTab(tab) {
+        document.querySelectorAll('[role=tab]').forEach(node => node.setAttribute('aria-selected', String(node.id === `tab-${tab}`)));
+        document.querySelectorAll('[role=tabpanel]').forEach(node => node.hidden = node.id !== `panel-${tab}`);
+    }
+    function select(id, updateHash = true, line = 0) {
+        if (!byId.has(id)) {return;}
+        state.selected = id; state.line = Math.max(0, Number(line) || 0); state.query = ''; $('search').value = ''; state.rowLimit = 200;
+        if (outputSearchTimer) {clearTimeout(outputSearchTimer); outputSearchTimer = null;}
+        outputSearchGeneration++; state.outputMatches = new Map();
+        if (!byId.get(id).hasFailure) state.failedOnly = false;
+        byId.get(id).path.forEach(node => state.collapsed.delete(node.id));
+        switchTab('log'); renderTree(); renderDetail();
+        if (updateHash) location.hash = `execution=${encodeURIComponent(id)}${state.line ? `&line=${state.line}` : ''}`;
+    }
+    function renderSummary() {
+        const verdict = $('verdict'); verdict.replaceChildren(); verdict.className = `verdict ${finalStatus}`;
+        const first = failures[0];
+        if (finalStatus === 'failed' && first) {
+            verdict.append(el('h2', '', `Failed: ${first.name}`),
+                el('p', '', `${[rootName, ...first.path.map(part => part.name)].join(' / ')} | ${failureReason(first)} | ${fmt(first.duration)}`));
+            showExcerpt(verdict, first);
+            const failedTests = (run.testResults || []).filter(test => /failed|errored/i.test(test.status || ''));
+            if (failedTests.length) {
+                verdict.append(el('h3', 'test-verdict-title', `${failedTests.length} failing test${failedTests.length === 1 ? '' : 's'}`));
+                for (const test of failedTests.slice(0, 3)) {
+                    verdict.append(el('p', 'test-verdict-item', `${[test.suite, test.className, test.name].filter(Boolean).join(' / ')}${test.diagnostics ? ` ? ${test.diagnostics}` : ''}`));
+                }
+                verdict.append(button('View test results', 'btn', () => switchTab('tests')));
+            }
+        } else if (finalStatus === 'passed') {
+            const slowest = [...leafTasks].sort((a, b) => b.duration - a.duration)[0];
+            verdict.append(el('h2', '', failures.length || run.ignoredFailureCount ? 'Passed with handled or ignored failures' : 'Passed'),
+                el('p', '', `Wall time ${fmt(total)}${slowest ? ` | Slowest task: ${slowest.name} (${fmt(slowest.duration)})` : ''}`));
+        } else {
+            verdict.append(el('h2', '', finalText), el('p', '', errorMessage || `Wall time ${fmt(total)}`));
+        }
+        const shortcuts = el('details', 'keyboard-shortcuts'); shortcuts.append(el('summary', '', 'Keyboard shortcuts'), el('p', 'small muted', 'j / k: next or previous failure \u00b7 /: find in output \u00b7 g then e: first error')); verdict.append(shortcuts);
+        document.title = `Shunter Run Log — ${rootName}`;
+        $('flow-name').textContent = rootName; $('run-id').textContent = run.runId ? `#${run.runId}` : '';
+        $('book-name').textContent = fileName(run.workflowFile);
+        $('run-subtitle').replaceChildren(el('span', '', context.get('Started') || rawNodes.find(node => node.raw.startedAt)?.raw.startedAt || ''));
+        appendProvenance($('run-subtitle'), true);
+        $('run-status').replaceChildren(badge({status: finalStatus, raw: {status: finalText}}));
+        $('run-status').className = ''; // The badge supplies its own status surface.
+        $('run-description').textContent = `${failures.length} failed task${failures.length === 1 ? '' : 's'}${finalStatus === 'passed' && failures.length ? ' · run allowed to pass' : ''}`;
+        $('tree-root-name').textContent = `⌘  ${rootName}`; $('tree-duration').textContent = fmt(total);
+        $('task-count').textContent = `${leafTasks.length.toLocaleString()} tasks`;
+        const platform = run.platform || {};
+        const bookCount = new Set(rawNodes.map(node => node.source).filter(Boolean)).size || 1;
+        const values = [['Wall time', fmt(total), 'From first task to final task'],
+            ['Tasks', `${leafTasks.filter(node => node.status === 'passed').length} / ${leafTasks.filter(node => node.status !== 'skipped').length} attempted passed`, `${failures.length} failed · ${leafTasks.filter(node => node.status === 'skipped').length} skipped`],
+            ['Failures', String(failures.length), failures.length ? 'Failed task invocations' : `${bookCount} ${bookCount === 1 ? 'Flowbook' : 'Flowbooks'}`],
+            ['Runner', platform['Logical CPUs (affinity)'] ? `${platform['Logical CPUs (affinity)']} CPUs` : platform['Operating system'] || 'Not recorded', platform['Operating system'] || 'Platform unavailable for this run']];
+        const testCases = run.testResults || [];
+        if (testCases.length) {
+            const passedTests = testCases.filter(test => String(test.status).toLowerCase() === 'passed').length;
+            const failedTests = testCases.filter(test => /failed|errored/i.test(test.status || '')).length;
+            const skippedTests = testCases.filter(test => String(test.status).toLowerCase() === 'skipped').length;
+            values[3] = ['Tests', `${passedTests} passed`, `${failedTests} failed \u00b7 ${skippedTests} skipped \u00b7 ${testCases.length} total`];
+        }
+        $('stats').replaceChildren();
+        for (const [label, value, caption] of values) {
+            const stat = el('div', 'stat'); stat.append(el('div', 'eyebrow', label), el('div', 'stat-value num', value), el('div', 'small muted', caption)); $('stats').append(stat);
+        }
+        $('failure-count').textContent = failures.length || '';
+        $('failure-strip').hidden = !failures.length && !errorMessage;
+        $('failure-title').textContent = errorMessage ? 'Run error' : `${failures.length} task failure${failures.length === 1 ? '' : 's'} recorded`;
+        $('failure-description').textContent = errorMessage || (finalStatus === 'passed' ? 'The final run passed. Task failures remain available for inspection.' : 'Open the failure index to inspect each exact invocation.');
+    }
+    function renderTree() {
+        const tree = $('tree'); tree.replaceChildren();
+        $('filter-all').setAttribute('aria-pressed', String(!state.failedOnly));
+        $('filter-failed').setAttribute('aria-pressed', String(state.failedOnly));
+        const visible = new Set();
+        const includeOutput = $('search-output').checked && !!state.query;
+        for (const node of ordered) {
+            const outputMatch = includeOutput && state.outputMatches.has(node.id);
+            if ((!state.failedOnly || node.leafFailure) && (!state.query || node.searchText.includes(state.query) || outputMatch)) {node.path.forEach(part => visible.add(part.id));}
+        }
+        const active = new Set(byId.get(state.selected)?.path.map(node => node.id));
+        let rowCount = 0, limited = false;
+        function draw(node, depth) {
+            if (!visible.has(node.id)) return;
+            if (rowCount >= state.rowLimit) {limited = true; return;}
+            rowCount++;
+            const entry = el('div', 'tree-entry'); entry.style.setProperty('--depth', depth);
+            const descendants = children.get(node.id), collapsed = state.collapsed.has(node.id);
+            if (descendants.length) {
+                const fold = button(collapsed ? '›' : '⌄', 'fold', () => {collapsed ? state.collapsed.delete(node.id) : state.collapsed.add(node.id); renderTree();});
+                fold.setAttribute('aria-label', `${collapsed ? 'Expand' : 'Collapse'} ${node.name}`); fold.setAttribute('aria-expanded', String(!collapsed)); entry.append(fold);
+            } else entry.append(el('span'));
+            const choice = button('', `tree-node${descendants.length ? ' tree-group' : ''}`, () => select(node.id));
+            choice.setAttribute('aria-current', String(state.selected === node.id)); choice.setAttribute('aria-label', `${node.path.map(part => part.name).join(' / ')}, ${node.status}`);
+            choice.title = `${node.name}\n${node.source}\n${node.id}`;
+            choice.append(el('span', `status-icon ${node.status}-icon`, node.kind === 'loop' ? '↻' : node.kind === 'iteration' ? '#' : descendants.length ? '◇' : node.status === 'failed' ? '✕' : node.status === 'passed' ? '✓' : '−'));
+            const text = el('span', 'name'); text.append(el('span', 'node-name', node.kind === 'iteration' ? `${node.index}. ${node.name}` : node.name));
+            if (node.kind === 'flow' && node.callSource) text.append(el('span', 'source-name', fileName(node.callSource)));
+            if (node.kind === 'loop') text.append(el('span', 'source-name', `${descendants.filter(child => child.kind === 'iteration').length} iterations · ${node.failureCount} failures`));
+            if (includeOutput && state.outputMatches.has(node.id)) {const hits = state.outputMatches.get(node.id); text.append(el('span', 'source-name', `${hits === 20 ? '20+' : hits} output matches`));}
+            if (node.raw && node.raw.output && outputCache.has(node.raw)) {
+                const info = outputCache.get(node.raw);
+                if (info.errors.length || info.warnings.length) {text.append(el('span', 'source-name', `${info.errors.length} errors, ${info.warnings.length} warnings`));}
+            }
+            choice.append(text, el('span', 'duration num', node.status === 'skipped' ? '—' : fmt(node.duration))); entry.append(choice); tree.append(entry);
+            if (collapsed && !state.query && !state.failedOnly) return;
+            if (node.kind === 'loop' && descendants.length > 12 && !state.query) {
+                descendants.filter(child => child.hasFailure || active.has(child.id)).forEach(child => draw(child, depth + 1));
+                if (!state.failedOnly) tree.append(button('Browse all iterations ↗', 'grouped-link', () => select(node.id)));
+            } else descendants.forEach(child => draw(child, depth + 1));
+        }
+        roots.forEach(node => draw(node, 0));
+        if (!rowCount) tree.append(el('p', 'empty', 'No matching task executions.'));
+        if (limited) tree.append(button('Show more outline rows', 'grouped-link', () => {state.rowLimit += 200; renderTree();}));
+    }
+    let outputSearchGeneration = 0, outputSearchTimer = null;
+    function searchRunOutput(query) {
+        outputSearchGeneration++;
+        const generation = outputSearchGeneration;
+        if (outputSearchTimer) {clearTimeout(outputSearchTimer); outputSearchTimer = null;}
+        state.outputMatches = new Map(); renderTree();
+        if (!query || !$('search-output').checked) {return;}
+        const candidates = ordered.filter(node => node.raw && node.raw.output);
+        const hits = new Map(); let taskIndex = 0, offset = 0, overlap = '';
+        const scanChunk = () => {
+            if (generation !== outputSearchGeneration) {return;}
+            let budget = 65536;
+            while (taskIndex < candidates.length && budget > 0) {
+                const node = candidates[taskIndex], output = String(node.raw.output || '');
+                const size = Math.min(budget, output.length - offset);
+                if (!size) {taskIndex++; offset = 0; overlap = ''; continue;}
+                const part = output.slice(offset, offset + size).toLowerCase(), searchable = overlap + part;
+                let position = searchable.indexOf(query), count = hits.get(node.id) || 0;
+                while (position >= 0 && count < 20) {
+                    if (offset - overlap.length + position >= offset) {count++;}
+                    position = searchable.indexOf(query, position + Math.max(1, query.length));
+                }
+                if (count) {hits.set(node.id, count);}
+                overlap = query.length > 1 ? searchable.slice(-(query.length - 1)) : '';
+                offset += size; budget -= size;
+                if (offset >= output.length || count >= 20) {taskIndex++; offset = 0; overlap = '';}
+            }
+            if (taskIndex < candidates.length) {outputSearchTimer = setTimeout(scanChunk, 0);}
+            else {state.outputMatches = hits; renderTree();}
+        };
+        outputSearchTimer = setTimeout(scanChunk, 180);
+    }
+    async function copy(text, trigger) {
+        try {await navigator.clipboard.writeText(text); trigger.textContent = 'Copied';}
+        catch {trigger.textContent = 'Select text to copy';}
+    }
+    function executionPath(node, linkCurrent = false) {
+        const crumbs = el('nav', 'context-path');
+        crumbs.setAttribute('aria-label', linkCurrent ? 'Longest task execution path' : 'Selected execution path'); crumbs.append(el('span', 'crumb', rootName));
+        for (const part of node.path) {
+            const label = `${part.kind === 'iteration' ? `#${part.index} ` : ''}${part.kind === 'flow' && part.callSource ? fileName(part.callSource) + ' › ' : ''}${part.name}`;
+            const cls = `crumb${part === node ? ' current-task-name' : ''}`;
+            const crumb = part === node && !linkCurrent ? el('span', cls, label) : button(label, cls, () => select(part.id));
+            if (part === node && !linkCurrent) crumb.setAttribute('aria-current', 'location');
+            crumbs.append(el('span', 'path-separator', '/'), crumb);
+        }
+        return crumbs;
+    }
+    function githubFileHref(path) {
+        const repository = run.repository, commit = run.commit, value = String(path || '').replaceAll('\\', '/');
+        if (run.ciProvider !== 'github' || !/^[^/\s]+\/[^/\s]+$/.test(repository || '') || !/^[a-f0-9]{40}$/i.test(commit || '')
+            || !value || value.startsWith('/') || value.split('/').some(part => !part || part === '.' || part === '..')) {return '';}
+        return `https://github.com/${repository}/blob/${commit}/${value.split('/').map(encodeURIComponent).join('/')}`;
+    }
+    function quotePowerShell(value) {return `'${String(value).replaceAll("'", "''")}'`;}
+    function quoteBash(value) {return `'${String(value).replaceAll("'", "'\"'\"'")}'`;}
+    function encodedPowerShellCommand(script) {
+        const bytes = new Uint8Array(script.length * 2);
+        for (let index = 0; index < script.length; index++) {
+            const code = script.charCodeAt(index);
+            bytes[index * 2] = code & 0xff;
+            bytes[index * 2 + 1] = code >> 8;
+        }
+        return btoa(String.fromCharCode(...bytes));
+    }
+    function localRerunCommand(node, shell) {
+        if (!node?.raw || node.status !== 'failed') {return '';}
+        const scopes = run.inputs?.flows || [];
+        const scope = node.raw.workflowId && node.source
+            ? scopes.find(item => item.workflowId === node.raw.workflowId && item.workflowFile === node.source)
+            : scopes.find(item => item.workflowId === node.raw.workflowId);
+        if (!scope) {return '';}
+        const file = node.source || scope.workflowFile, id = node.raw.workflowId || scope.workflowId;
+        if (!file || !id) {return '';}
+        const quote = shell === 'bash' ? quoteBash : quotePowerShell;
+        const args = [quote('shunt'), quote(file), '--flow', quote(id)];
+        for (const value of scope?.values || []) {
+            if (value.sensitive || value.state === 'redacted' || !['available', 'empty'].includes(value.state)) {continue;}
+            const text = value.expanded ?? value.specified;
+            if (typeof text === 'string') {args.push('--var', quote(`${value.name}=${text}`));}
+        }
+        const command = args.join(' ');
+        if (shell === 'cmd') {return `powershell.exe -NoProfile -EncodedCommand ${encodedPowerShellCommand(command)}`;}
+        return command;
+    }
+    function appendRerunControl(host, node) {
+        const control = el('span', 'row rerun-control');
+        const shell = el('select', 'rerun-shell'); shell.setAttribute('aria-label', 'Shell for re-run command');
+        for (const [value, label] of [['powershell', 'PowerShell'], ['cmd', 'cmd.exe (encoded PowerShell)'], ['bash', 'Bash']]) {
+            const option = el('option', '', label); option.value = value; shell.append(option);
+        }
+        const isWindows = Object.entries(run.platform || {}).some(([name, value]) => /operating system/i.test(name) && /windows/i.test(String(value)));
+        shell.value = isWindows ? 'powershell' : 'bash';
+        const copyButton = button('Copy re-run command', 'btn', event => {
+            copy(localRerunCommand(node, shell.value), event.currentTarget);
+        });
+        control.append(shell, copyButton); host.append(control);
+    }
+    function appendProvenance(host, includeHeading = false) {
+        if (!run.ciProvider || !/^https?:\/\//i.test(run.ciBuildUrl || '')) {return;}
+        const row = el('span', 'provenance-row small muted');
+        if (run.repository) {row.append(el('span', '', run.repository));}
+        if (run.branch) {row.append(el('span', '', run.branch));}
+        if (run.ciProvider === 'github' && run.repository && /^[^/\s]+\/[^/\s]+$/.test(run.repository) && /^[a-f0-9]{40}$/i.test(run.commit || '')) {
+            const href = `https://github.com/${run.repository}/commit/${run.commit}`;
+            const link = el('a', '', run.commit.slice(0, 7)); link.href = href; link.rel = 'noreferrer'; row.append(link);
+        }
+        const build = el('a', '', 'CI run'); build.href = run.ciBuildUrl; build.rel = 'noreferrer'; row.append(build);
+        if (includeHeading) {row.setAttribute('aria-label', 'Run provenance');}
+        host.append(row);
+    }
+    function appendTaskLink(host, node) {
+        const url = node.raw?.localTaskLink;
+        if (typeof url !== 'string' || !url.startsWith('shunter://open-task?')) return;
+        const link = el('a', 'btn', 'Open in Shunter');
+        link.href = url;
+        host.append(link);
+    }
+    function renderTop(node, host) {
+        const top = el('div', 'detail-top'), crumbs = executionPath(node);
+        const meta = el('div', 'row task-metrics num'); meta.append(badge(node), el('span', '', fmt(node.duration)), el('span', '', `Started +${fmt(node.start)}`));
+        if (node.raw?.exitCode !== undefined) meta.append(el('span', '', `Exit code ${node.raw.exitCode}`));
+        if (node.kind === 'iteration') meta.append(el('span', '', `Iteration ${node.index} of ${node.count}`));
+        if (node.raw?.attempts?.length > 1) meta.append(el('span', '', `${node.raw.attempts.length} attempts`));
+        if (node.kind === 'flow' && node.callSource !== node.source) meta.append(el('span', '', `Calls ${node.callSource}`));
+        appendTaskLink(meta, node);
+        meta.append(button('Copy link', 'quiet task-copy-link', event => {
+            const url = new URL(location.href); url.hash = `execution=${encodeURIComponent(node.id)}${state.line ? `&line=${state.line}` : ''}`; copy(url.href, event.currentTarget);
+        }));
+        top.append(crumbs, meta);
+        if (node.source) {const href = githubFileHref(node.source); if (href) {const link = el('a', 'source-tag', node.source); link.href = href; link.rel = 'noreferrer'; top.append(link);} else {top.append(el('div', 'source-tag', node.source));}}
+        if (localRerunCommand(node, 'powershell')) {appendRerunControl(top, node);}
+        host.append(top);
+    }
+    function renderDetail() {
+        const host = $('detail'); host.replaceChildren(); const node = byId.get(state.selected);
+        if (!node) {host.append(el('p', 'empty', errorMessage || 'No task records were captured for this run.')); return;}
+        renderTop(node, host);
+        if (node.kind === 'loop' && children.get(node.id).some(child => child.kind === 'iteration')) {
+            renderLoop(node, host);
+            if (node.raw) {
+                const console = el('details', 'flow-children'); console.append(el('summary', '', 'Loop console & execution details'));
+                renderConsole(node, console); host.append(console);
+            }
+            return;
+        }
+        if (node.kind === 'iteration') {
+            const siblings = children.get(node.parent).filter(child => child.kind === 'iteration'), index = siblings.indexOf(node);
+            const nav = el('div', 'iteration-navigation row spread'); nav.append(button('↖ Loop summary', 'quiet', () => select(node.parent)));
+            const controls = el('div', 'row'), previous = button('← Previous', 'btn', () => select(siblings[index - 1].id)), next = button('Next →', 'btn', () => select(siblings[index + 1].id));
+            previous.disabled = index === 0; next.disabled = index + 1 >= siblings.length; controls.append(previous, next); nav.append(controls); host.append(nav);
+        }
+        if (children.get(node.id).length) {
+            const list = el('div', 'flow-children');
+            list.append(el('p', 'small muted', node.kind === 'iteration' ? 'One invocation of this repeated sequence.' : 'Parent duration includes child executions.'));
+            for (const child of children.get(node.id).slice(0, 200)) {
+                const row = button('', 'flow-child row spread', () => select(child.id)); row.append(el('span', 'child-text', child.name), badge(child), el('span', 'muted num small', fmt(child.duration))); list.append(row);
+            }
+            if (children.get(node.id).length > 200) list.append(el('p', 'loop-note', 'First 200 children shown. Use the outline to browse more.'));
+            host.append(list);
+        }
+        if (node.raw) renderConsole(node, host);
+    }
+    function loopView(loop) {
+        if (!state.loopViews.has(loop.id)) state.loopViews.set(loop.id, {failed: false, page: 0, mapPage: 0, sort: 'execution'});
+        return state.loopViews.get(loop.id);
+    }
+    function renderLoop(loop, host) {
+        const entries = children.get(loop.id).filter(child => child.kind === 'iteration');
+        const view = loopView(loop), failed = entries.filter(node => node.hasFailure), times = entries.map(node => node.duration).sort((a,b) => a-b);
+        const body = el('div', 'loop-body'), summary = el('div', 'loop-summary');
+        for (const [value, label] of [[entries.length, 'recorded iterations'], [failed.length, 'with failures'], [fmt(times[Math.floor(times.length / 2)] || 0), 'median duration']]) {
+            const stat = el('div'); stat.append(el('div', 'number num', value), el('div', 'label', label)); summary.append(stat);
+        }
+        body.append(summary, el('h3', '', 'Iterations in execution order'));
+        const map = el('div', 'iteration-map'), start = view.mapPage * 240;
+        for (const item of entries.slice(start, start + 240)) {
+            const tile = button(item.hasFailure || entries.length <= 12 ? String(item.index) : '', `iteration-cell${item.hasFailure ? ' failed-cell' : ''}`, () => select(item.id));
+            tile.title = `Iteration ${item.index}: ${item.name}, ${item.status}, ${fmt(item.duration)}`; tile.setAttribute('aria-label', tile.title); map.append(tile);
+        }
+        body.append(map, el('p', 'loop-note', `Tiles ${start + 1}–${Math.min(start + 240, entries.length)} of ${entries.length}. Labelled red tiles contain failures. Planned iteration count: ${entries[0]?.count || entries.length}.`));
+        if (entries.length > 240) {
+            const pages = el('div', 'control-group');
+            const prev = button('← Previous tiles', 'btn', () => {view.mapPage--; renderDetail();}); prev.disabled = view.mapPage === 0;
+            const next = button('Next tiles →', 'btn', () => {view.mapPage++; renderDetail();}); next.disabled = start + 240 >= entries.length; pages.append(prev, next); body.append(pages);
+        }
+        const controls = el('div', 'loop-controls'), filter = el('div', 'control-group');
+        for (const [label, onlyFailed] of [[`All ${entries.length}`, false], [`Failed ${failed.length}`, true]]) {
+            const choice = button(label, 'btn', () => {view.failed = onlyFailed; view.page = 0; renderDetail();}); choice.setAttribute('aria-pressed', String(view.failed === onlyFailed)); filter.append(choice);
+        }
+        const sortLabel = el('label', 'row', 'Order'), sort = el('select'); sort.setAttribute('aria-label', 'Iteration order');
+        for (const [value,label] of [['execution','Execution'],['slowest','Slowest first']]) {const option = el('option', '', label); option.value = value; sort.append(option);}
+        sort.value = view.sort; sort.onchange = () => {view.sort = sort.value; view.page = 0; renderDetail();}; sortLabel.append(sort); controls.append(filter, sortLabel); body.append(controls);
+        const jump = el('form', 'control-group jump'), label = el('label', 'small muted', 'Iteration number '), input = el('input');
+        input.type = 'number'; input.min = '1'; input.max = String(entries[0]?.count || entries.length); input.required = true; input.setAttribute('aria-label', 'Iteration number');
+        label.append(input); const go = el('button', 'btn', 'Go →'); go.type = 'submit'; jump.append(label, go);
+        const message = el('span', 'small muted'); jump.append(message);
+        jump.onsubmit = event => {event.preventDefault(); const item = entries.find(node => node.index === Number(input.value)); if (item) select(item.id); else message.textContent = 'That iteration was not recorded.';}; body.append(jump);
+        let list = entries.filter(node => !view.failed || node.hasFailure);
+        if (view.sort === 'slowest') list = [...list].sort((a,b) => b.duration-a.duration);
+        const pages = Math.max(1, Math.ceil(list.length / 10)); view.page = Math.min(view.page, pages - 1);
+        const table = el('table', 'loop-table'), head = el('thead'), tr = el('tr');
+        for (const name of ['Iteration', 'Item', 'Time', '']) tr.append(el('th', '', name)); head.append(tr); table.append(head);
+        const rows = el('tbody');
+        for (const item of list.slice(view.page * 10, view.page * 10 + 10)) {
+            const row = el('tr'), index = el('td', 'num', `#${item.index}`); index.append(el('span', 'status-label', item.hasFailure ? '✕ Failed' : item.status));
+            const open = el('td'); open.append(button('Open ↗', 'open-iteration', () => select(item.id))); row.append(index, el('td', '', item.name), el('td', 'num', fmt(item.duration)), open); rows.append(row);
+        }
+        table.append(rows); body.append(table);
+        if (!list.length) body.append(el('p', 'empty', 'No matching iterations.'));
+        const paging = el('div', 'row spread pagination'); paging.append(el('span', 'muted', `Page ${view.page + 1} of ${pages} · ${list.length} iterations`));
+        const buttons = el('div', 'control-group'), prev = button('← Previous', 'btn', () => {view.page--; renderDetail();}), next = button('Next →', 'btn', () => {view.page++; renderDetail();});
+        prev.disabled = view.page === 0; next.disabled = view.page + 1 >= pages; buttons.append(prev,next); paging.append(buttons); body.append(paging); host.append(body);
+    }
+    // Parse only ANSI SGR colour/weight controls, never terminal links or HTML.
+    function ansiLine(text, host, style) {
+        const colours = ['black','red','green','yellow','blue','magenta','cyan','white'];
+        const pattern = /\x1b\[([\d;]*)m/g; let start = 0, match;
+        const append = value => {const span = el('span', `${style.colour ? 'ansi-' + style.colour : ''}${style.bold ? ' ansi-bold' : ''}`, value); host.append(span);};
+        while ((match = pattern.exec(text))) {
+            if (match.index > start) append(text.slice(start, match.index));
+            for (const code of (match[1] || '0').split(';').map(Number)) {
+                if (code === 0) {style.colour = ''; style.bold = false;}
+                else if (code === 1) style.bold = true;
+                else if (code === 22) style.bold = false;
+                else if (code === 39) style.colour = '';
+                else if (code >= 30 && code <= 37) style.colour = colours[code - 30];
+                else if (code >= 90 && code <= 97) style.colour = colours[code - 90];
+            }
+            start = pattern.lastIndex;
+        }
+        append(text.slice(start));
+    }
+    function renderResourceUsage(raw, host) {
+        const usage = raw.resourceUsage;
+        if (!usage && !raw.resourceState) return;
+        const section = el('details', 'resource-usage');
+        section.append(el('summary', '', 'Resource usage'));
+        host.append(section);
+        if (!usage || usage.version !== 1 || usage.memoryKind !== 'resident-sum') {
+            section.append(el('p', 'muted', raw.resourceState || 'Unsupported resource measurements')); return;
+        }
+        const attempts = usage.attempts || [], finite = value => typeof value === 'number' && Number.isFinite(value);
+        const mib = value => finite(value) ? `${(value / 1048576).toFixed(1)} MiB` : 'Unavailable';
+        const percent = (cpu, duration, cpus) => finite(cpu) && duration > 0 && cpus > 0 ? cpu / duration / cpus * 100 : null;
+        const values = attempts.filter(a => finite(a.userCpuUs) && finite(a.kernelCpuUs));
+        const total = values.length ? values.reduce((sum, a) => sum + a.userCpuUs + a.kernelCpuUs, 0) : null;
+        const peaks = attempts.map(a => a.peakMemoryBytes).filter(finite), peak = peaks.length ? Math.max(...peaks) : null;
+        const cpus = attempts[0]?.logicalCpus || 1, average = percent(total, usage.elapsedUs, cpus);
+        const partial = attempts.some(a => a.cpuPartial || a.status === 'Unavailable');
+        const hasCpuInterval = attempts.some(a => a.cpuCoverageUs > 0);
+        const peakCpu = hasCpuInterval ? Math.max(0, ...attempts.map(a => a.peakCpuPercent || 0)).toFixed(1) + '%' : 'Unavailable';
+        const summary = el('p', 'resource-summary', `${partial ? 'Observed' : 'Total'} CPU time: ${finite(total) ? fmt(total / 1000000) : 'Unavailable'} · Average CPU: ${finite(average) ? average.toFixed(1) + '%' : 'Unavailable'} · Highest interval CPU: ${peakCpu} · Peak observed resident memory: ${mib(peak)} · Host logical CPUs: ${cpus}`);
+        section.append(summary);
+        for (const a of attempts) section.append(el('p', 'small muted', `Attempt ${a.index}: ${a.status} · ${a.backend}${a.reason ? ' · ' + a.reason : ''}${a.reduced ? ' · History reduced; totals and observed peaks retained' : ''}`));
+        section.append(el('p', 'small muted', 'CPU is relative to host logical CPU capacity, not an affinity or container quota. Resident memory sums sampled working sets/RSS; shared pages may be counted more than once and brief spikes may be missed.'));
+        if (attempts.some(a => a.processDetails?.executables?.length)) {
+            const groups = el('details', 'resource-executables'); groups.open = true;
+            groups.append(el('summary', '', 'Observed executable summaries'));
+            groups.append(el('p', 'small muted', 'Includes retired individual rows. Memory peaks are simultaneous sampled sums. Observed counts/CPU can omit brief processes or reduced measurements.'));
+            for (const a of attempts) {
+                if (!a.processDetails?.executables?.length) continue;
+                groups.append(el('h4', '', `Attempt ${a.index}`));
+                const table = el('table', ''), header = el('tr', '');
+                for (const label of ['Executable', 'Observed', 'Observed CPU time', 'Peak memory']) header.append(el('th', '', label));
+                table.append(header);
+                for (const e of a.processDetails.executables.slice(0, 257)) {
+                    const row = el('tr', '');
+                    for (const value of [e.name, e.observed, finite(e.cpuTimeUs) ? fmt(e.cpuTimeUs / 1000000) : 'Unavailable', mib(e.peakMemoryBytes)]) row.append(el('td', '', String(value)));
+                    table.append(row);
+                }
+                groups.append(table);
+            }
+            section.append(groups);
+        }
+        if (attempts.some(a => a.processDetails)) {
+            const processes = el('details', 'resource-processes');
+            processes.append(el('summary', '', 'Observed processes'));
+            processes.append(el('p', 'small muted', 'Own process usage · Latest recorded readings and retained lifetime summaries. Short-lived children may be missed; task totals may exceed row totals. The graph cursor does not change this table.'));
+            const columns = p => {
+                const row = el('div', 'resource-process-row');
+                const name = el('span', 'mono', `${p.name || 'Unknown executable'} · PID ${p.pid}`);
+                row.append(name, el('span', '', p.state === 'LastObserved' ? 'Last observed' : p.state),
+                    el('span', '', finite(p.cpuPercent) ? p.cpuPercent.toFixed(1) + '%' : '—'),
+                    el('span', '', mib(p.memoryBytes)), el('span', '', mib(p.peakMemoryBytes)),
+                    el('span', '', finite(p.cpuTimeUs) ? fmt(p.cpuTimeUs / 1000000) : 'Unavailable'));
+                row.setAttribute('data-process-id', `${p.pid}:${p.startIdentity}`);
+                if (p.state !== 'Running') row.setAttribute('class', 'resource-process-row resource-process-ended');
+                return row;
+            };
+            for (const a of attempts) {
+                if (!a.processDetails) continue;
+                const details = a.processDetails, rows = (details.processes || []).slice(0, 512);
+                processes.append(el('h4', '', `Attempt ${a.index} · ${rows.length} observed processes`));
+                if (details.reduced) processes.append(el('p', 'small muted', 'Process list reduced by retention limits.'));
+                const header = el('div', 'resource-process-row resource-process-header');
+                for (const label of ['Process / PID', 'State', 'CPU (own)', 'Memory', 'Peak memory', 'Observed CPU time']) header.append(el('span', '', label));
+                processes.append(header);
+                const byId = new Map(rows.map(p => [`${p.pid}:${p.startIdentity}`, p]));
+                const children = new Map(), roots = [];
+                for (const p of rows) {
+                    const parent = p.parentStartIdentity == null ? null : byId.get(`${p.parentPid}:${p.parentStartIdentity}`);
+                    // Break malformed ancestry rather than hiding rows or recursing forever.
+                    const seen = new Set([p]); let ancestor = parent, cycle = false;
+                    while (ancestor) {
+                        if (seen.has(ancestor)) { cycle = true; break; }
+                        seen.add(ancestor); ancestor = ancestor.parentStartIdentity == null ? null : byId.get(`${ancestor.parentPid}:${ancestor.parentStartIdentity}`);
+                    }
+                    if (!parent || cycle) roots.push(p);
+                    else { if (!children.has(parent)) children.set(parent, []); children.get(parent).push(p); }
+                }
+                const append = (p, host) => {
+                    const nested = children.get(p) || [];
+                    if (!nested.length) { host.append(columns(p)); return; }
+                    const branch = el('details', 'resource-process-branch'); branch.open = true;
+                    const title = el('summary', ''); title.append(columns(p)); branch.append(title);
+                    const descendants = el('div', 'resource-process-children');
+                    nested.sort((a, b) => (b.cpuTimeUs || 0) - (a.cpuTimeUs || 0)).forEach(child => append(child, descendants));
+                    branch.append(descendants); host.append(branch);
+                };
+                roots.forEach(p => append(p, processes));
+            }
+            section.append(processes);
+        }
+        // Create charts only when this selected task's disclosure is opened.
+        let rendered = false;
+        section.addEventListener('toggle', () => {
+            if (!section.open || rendered) return;
+            rendered = true;
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 720 320'); svg.setAttribute('class', 'resource-chart');
+            svg.setAttribute('tabindex', '0'); svg.setAttribute('role', 'img');
+            svg.setAttribute('aria-label', 'CPU and resident memory over elapsed time. Use Left and Right to inspect intervals.');
+            const shape = (tag, attrs, text) => {
+                const n = document.createElementNS(svg.namespaceURI, tag);
+                for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+                if (text !== undefined) n.textContent = text;
+                svg.append(n); return n;
+            };
+            const duration = Math.max(1, usage.elapsedUs), x = time => 30 + time / duration * 670;
+            for (let chart = 0; chart < 2; chart++) {
+                const top = chart === 0 ? 28 : 178, height = 102;
+                shape('text', {x:30, y:top - 10, class:'resource-label'}, chart === 0 ? 'CPU · interval average · 0–100% host capacity' : finite(peak) ? `Resident memory · 0–${mib(peak)}` : 'Resident memory · Unavailable');
+                shape('rect', {x:30, y:top, width:670, height, class:'resource-axis'});
+                for (const a of attempts) {
+                    shape('line', {x1:x(a.offsetUs), x2:x(a.offsetUs), y1:top, y2:top + height, class:'resource-attempt'});
+                    shape('text', {x:x(a.offsetUs) + 3, y:top + 13, class:'resource-label'}, `#${a.index}`);
+                    let previous = null;
+                    for (const b of a.buckets || []) {
+                        const value = chart === 0 ? percent(b.cpuUs, b.endUs - b.startUs, a.logicalCpus) : b.memoryMaxBytes;
+                        if (!finite(value)) { previous = null; continue; }
+                        const scale = chart === 0 ? 100 : Math.max(1, peak || 0);
+                        const y = top + height - Math.max(0, Math.min(1, value / scale)) * height;
+                        const left = x(a.offsetUs + b.startUs), right = x(a.offsetUs + b.endUs);
+                        const gap = chart === 0 ? Math.min(1.5, (right - left) * .12) : 0;
+                        shape('rect', {x:left + gap / 2, y, width:Math.max(0, right - left - gap), height:top + height - y,
+                            class:chart === 0 ? 'resource-cpu' : 'resource-memory-fill'});
+                        if (chart === 1) {
+                            shape('line', {x1:left, x2:right, y1:y, y2:y, class:'resource-memory'});
+                            if (previous && previous.endUs === b.startUs)
+                                shape('line', {x1:left, x2:left, y1:top + height - previous.memoryMaxBytes / scale * height, y2:y, class:'resource-memory'});
+                            if (finite(b.memoryMinBytes)) shape('rect', {x:left, y, width:right - left,
+                                height:Math.max(0, top + height - b.memoryMinBytes / scale * height - y), class:'resource-memory-range'});
+                        }
+                        previous = b;
+                    }
+                }
+            }
+            shape('text', {x:30,y:307,class:'resource-label'}, '0 s');
+            shape('text', {x:700,y:307,'text-anchor':'end',class:'resource-label'}, `${(duration / 1000000).toFixed(1)} s`);
+            const band = shape('rect', {x:0,y:28,width:0,height:252,class:'resource-selection'});
+            const cursor = shape('line', {x1:365,x2:365,y1:28,y2:280,class:'resource-cursor'});
+            const readout = el('p', 'resource-readout'); readout.setAttribute('aria-live', 'polite');
+            let fraction = 0.5, inspecting = false, pinned = false;
+            const intervals = attempts.flatMap(a => (a.buckets || []).map(b => (a.offsetUs + (b.startUs + b.endUs) / 2) / duration));
+            function inspect() {
+                cursor.setAttribute('visibility', inspecting ? 'visible' : 'hidden'); band.setAttribute('visibility', inspecting ? 'visible' : 'hidden');
+                if (!inspecting) { readout.textContent = ''; return; }
+                const time = fraction * duration;
+                cursor.setAttribute('x1', String(x(time))); cursor.setAttribute('x2', String(x(time)));
+                band.setAttribute('width', '0');
+                for (const a of attempts) for (const b of a.buckets || []) {
+                    if (time < a.offsetUs + b.startUs || time > a.offsetUs + b.endUs) continue;
+                    band.setAttribute('x', x(a.offsetUs + b.startUs));
+                    band.setAttribute('width', x(a.offsetUs + b.endUs) - x(a.offsetUs + b.startUs));
+                    const cpu = percent(b.cpuUs, b.endUs - b.startUs, a.logicalCpus), equiv = percent(b.cpuUs, b.endUs - b.startUs, 1);
+                    readout.textContent = `Attempt ${a.index} · ${((a.offsetUs + b.startUs) / 1000000).toFixed(2)}–${((a.offsetUs + b.endUs) / 1000000).toFixed(2)} s · CPU ${finite(cpu) ? cpu.toFixed(1) + '%' : 'Unavailable'} (${finite(equiv) ? (equiv / 100).toFixed(2) : 'Unavailable'} logical CPUs) · Resident memory ${mib(b.memoryMinBytes)}–${mib(b.memoryMaxBytes)}${b.memoryPartial ? ' (partial)' : ''} · Processes ${b.processes ?? 'Unavailable'}`;
+                    return;
+                }
+                readout.textContent = `${(time / 1000000).toFixed(2)} s · No measured interval here (retry delay, missing coverage, or reduced history)`;
+            }
+            const point = event => { inspecting = true; const bounds = svg.getBoundingClientRect(); fraction = Math.max(0, Math.min(1, ((event.clientX - bounds.left) / bounds.width * 720 - 30) / 670)); inspect(); };
+            svg.addEventListener('pointermove', event => { if (!pinned) point(event); });
+            svg.addEventListener('pointerleave', () => { if (!pinned) { inspecting = false; inspect(); } });
+            svg.addEventListener('click', event => { svg.focus(); point(event); pinned = true; });
+            svg.addEventListener('keydown', event => {
+                if (event.key === 'Escape') { event.preventDefault(); pinned = inspecting = false; inspect(); return; }
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                event.preventDefault(); if (!intervals.length) return;
+                const right = event.key === 'ArrowRight';
+                let index = inspecting ? right ? intervals.findIndex(value => value > fraction) : intervals.findLastIndex(value => value < fraction) : right ? 0 : intervals.length - 1;
+                if (right && index < 0) index = intervals.length - 1;
+                fraction = intervals[Math.max(0, Math.min(intervals.length - 1, index))]; inspecting = pinned = true; inspect();
+            });
+            section.append(svg, readout); inspect();
+        });
+    }
+
+    function renderConsole(node, host) {
+        const raw = node.raw;
+        renderResourceUsage(raw, host);
+        if (node.status === 'failed') {
+            const error = el('div', 'error-summary'); error.append(el('strong', '', raw.timedOut ? 'Task timed out' : 'Task failed'), el('div', '', raw.failureMessage || raw.consoleFooter || 'Inspect the console for details.'));
+            showExcerpt(error, node); host.append(error);
+        }
+        const wrap = el('div', 'console-wrap'), toolbar = el('div', 'console-toolbar row spread'); toolbar.append(el('h3', '', 'Console output'));
+        const actions = el('div', 'row'), search = el('input', 'console-search'); search.type = 'search'; search.placeholder = 'Find in output'; search.setAttribute('aria-label', 'Find in selected task output'); search.value = state.consoleQuery;
+        const wrapping = button('Wrap lines', 'btn', () => {state.wrap = !state.wrap; renderDetail();}); wrapping.setAttribute('aria-pressed', String(state.wrap));
+        const counts = outputInfo(node);
+        function jump(index) {
+            if (index === undefined) {return;}
+            const target = Math.max(0, Math.min(counts.lines.length - 1, index));
+            state.line = target + 1; focusIndex = target; start = target; end = Math.min(counts.lines.length, start + 500); page();
+            output.querySelector('.focus-line')?.scrollIntoView({block:'center'});
+        }
+        const searchCount = el('span', 'small muted', '0 of 0');
+        const previousMatch = button('Previous match', 'btn', () => moveMatch(-1)), nextMatch = button('Next match', 'btn', () => moveMatch(1));
+        actions.append(search, searchCount, previousMatch, nextMatch, el('span', 'small muted', `${counts.errors.length} errors, ${counts.warnings.length} warnings`),
+            button('First error', 'btn', () => jump(counts.errors[0])),
+            button('Last error', 'btn', () => jump(counts.errors.at(-1))),
+            button('Jump to end', 'btn', () => jump(Math.max(0, counts.lines.length - 12))),
+            wrapping, button('Copy output', 'btn', event => copy(raw.output || '', event.currentTarget))); toolbar.append(actions); wrap.append(toolbar);
+        const console = el('div', 'console'), command = el('div', 'console-command');
+        if (raw.workingDirectory) command.append(el('div', 'console-directory mono', raw.workingDirectory));
+        const headers = raw.consoleHeader?.length ? raw.consoleHeader.map(line => `${line.label === 'note' ? '~' : line.label || '>'} ${line.value}`).join('\n') : raw.command || raw.description || '';
+        if (headers) {const header = el('div', 'mono', headers); header.style.whiteSpace = 'pre-wrap'; command.append(header);}
+        console.append(command);
+        const output = el('div', `console-output${state.wrap ? ' wrap' : ''}`), text = String(raw.output || '');
+        const consoleInfo = outputInfo(node), lines = consoleInfo.lines;
+        const defaultFocus = state.line ? Math.max(0, state.line - 1) : node.status === 'failed' ? consoleInfo.focus : 0;
+        let focusIndex = defaultFocus;
+        let start = defaultFocus;
+        let end = Math.min(lines.length, start + 500);
+        const focusGroup = consoleInfo.groups.find(group => defaultFocus >= group.start && defaultFocus <= group.end);
+        if ((node.status === 'failed' || state.line) && focusGroup
+            && focusGroup.end - focusGroup.start > 20 && !focusGroup.containsError) {
+            state.expandedGroups.set(`${node.id}:${focusGroup.start}`, false);
+            start = focusGroup.start;
+            end = Math.min(lines.length, start + 500);
+        }
+        const initialStart = start;
+        let searchMatches = [], searchGeneration = 0, searchTimer = null, currentMatch = 0;
+        function updateSearch() {
+            state.consoleQuery = search.value;
+            const query = state.consoleQuery.trim().toLowerCase(), generation = ++searchGeneration;
+            if (searchTimer) {clearTimeout(searchTimer); searchTimer = null;}
+            searchMatches = []; currentMatch = 0; previousMatch.disabled = true; nextMatch.disabled = true;
+            if (!query) {searchCount.textContent = '0 of 0'; start = initialStart; end = Math.min(lines.length, start + 500); focusIndex = defaultFocus; page(); return;}
+            searchCount.textContent = 'Searching...';
+            let index = 0;
+            const scanChunk = () => {
+                if (generation !== searchGeneration) {return;}
+                const limit = Math.min(lines.length, index + 5000);
+                for (; index < limit; index++) {if (lines[index].toLowerCase().includes(query)) {searchMatches.push(index);}}
+                if (index < lines.length) {searchTimer = setTimeout(scanChunk, 0); return;}
+                searchTimer = null; previousMatch.disabled = !searchMatches.length; nextMatch.disabled = !searchMatches.length;
+                searchCount.textContent = searchMatches.length ? `1 of ${searchMatches.length}` : '0 of 0';
+                if (searchMatches.length) {jump(searchMatches[0]);}
+                else {start = initialStart; end = Math.min(lines.length, start + 500); focusIndex = defaultFocus; page();}
+            };
+            searchTimer = setTimeout(scanChunk, 180);
+        }
+        function moveMatch(direction) {
+            if (!searchMatches.length) {return;}
+            currentMatch = (currentMatch + direction + searchMatches.length) % searchMatches.length;
+            searchCount.textContent = `${currentMatch + 1} of ${searchMatches.length}`; jump(searchMatches[currentMatch]);
+        }
+        const more = el('div', 'output-more row'), progress = el('span', 'small muted');
+        function page() {
+            output.replaceChildren();
+            const style = {colour:'',bold:false};
+            for (let index = start; index < end; index++) {
+                const value = lines[index].replace(/\r$/, '');
+                const group = consoleInfo.groups.find(item => item.start === index);
+                if (group) {
+                    const key = `${node.id}:${group.start}`;
+                    const isLong = group.end - group.start > 20;
+                    const collapsed = state.expandedGroups.has(key) ? state.expandedGroups.get(key) : isLong && !group.containsError;
+                    const toggle = button(`${collapsed ? '[+]' : '[-]'} ${group.label} (${group.end - group.start + 1} lines)`, 'output-group', () => {state.expandedGroups.set(key, !collapsed); page();});
+                    toggle.setAttribute('aria-expanded', String(!collapsed)); output.append(toggle);
+                }
+                const collapsedGroup = consoleInfo.groups.find(item => index >= item.start && index <= item.end
+                    && (state.expandedGroups.has(`${node.id}:${item.start}`) ? state.expandedGroups.get(`${node.id}:${item.start}`) : item.end - item.start > 20 && !item.containsError));
+                if (collapsedGroup && classify(value) !== 'error') {continue;}
+                if (/^--- Attempt \d+ of \d+ \(previous: exit -?\d+\) ---$/.test(value)) {
+                    output.append(el('div', 'console-annotation', value));
+                } else {
+                    const kind = classify(value);
+                    const query = state.consoleQuery.trim().toLowerCase();
+                    const matched = query && value.toLowerCase().includes(query);
+                    const line = el('div', `log-line${kind ? ` ${kind}-line` : ''}${index === focusIndex ? ' focus-line' : ''}${matched ? ' search-hit' : ''}`);
+                    line.append(el('span', 'line-number', index + 1));
+                    const content = el('span', 'line-text'); ansiLine(value || ' ', content, style); line.append(content); output.append(line);
+                }
+            }
+            progress.textContent = `Showing lines ${start + 1}–${end} of ${lines.length}`;
+            earlierButton.hidden = start === 0;
+            moreButton.hidden = end >= lines.length;
+        }
+        const earlierButton = button('Show earlier lines', 'btn', () => {start = Math.max(0, start - 500); page();});
+        const moreButton = button('Show next 500 lines', 'btn', () => {end = Math.min(lines.length, end + 500); page();});
+        more.append(earlierButton, moreButton, progress); page();
+        search.oninput = updateSearch;
+        search.onkeydown = event => {if (event.key === 'Enter') {event.preventDefault(); moveMatch(event.shiftKey ? -1 : 1);}};
+        updateSearch();
+        if (!text) output.append(el('div', 'console-annotation', node.status === 'skipped' ? 'Task was not executed.' : 'No console output was recorded.'));
+        const footer = el('div', 'console-footer mono');
+        footer.append(el('span', '', raw.consoleFooter || (raw.exitCode !== undefined ? `Process exited with code ${raw.exitCode}` : node.status === 'skipped' ? 'Task skipped' : raw.status || 'Task result')), el('span', '', fmt(node.duration)));
+        console.append(output, footer); wrap.append(console); if (text) wrap.append(more);
+        const info = el('details', 'task-info'); info.append(el('summary', '', 'Task identity & execution policy')); const list = el('dl');
+        const entries = [['Task definition', raw.taskId], ['Execution ID', raw.executionId || node.id], ['Flowbook', node.source], ['Flow', raw.workflowName], ['Task path', raw.taskPath], ['Stop on Failure', raw.stopOnFailure === undefined ? 'Not recorded' : raw.stopOnFailure ? 'On' : 'Off'], ['Stop reason', raw.stopReason], ['Attempts', raw.attempts?.length], ['Environment overrides', raw.environment?.map(entry => `${entry.name} (${entry.source}${entry.unset ? ', unset' : ''})`).join(', ')]];
+        for (const [label,value] of entries) if (value !== undefined && value !== '') list.append(el('dt', '', label), el('dd', '', value)); info.append(list); wrap.append(info);
+        if (raw.attempts?.length) {
+            const attempts = el('details', 'task-info'); attempts.append(el('summary', '', 'Attempt results'));
+            raw.attempts.forEach((attempt,index) => attempts.append(el('p', '', `${index + 1}. ${attempt.status}${attempt.timedOut ? ' · timed out' : ''} · ${attempt.consoleFooter || attempt.message || ''}`))); wrap.append(attempts);
+        }
+        host.append(wrap);
+    }
+    function renderFailures() {
+        const panel = $('panel-failures'); panel.replaceChildren(); const intro = el('div', 'section-intro');
+        intro.append(el('h2', '', failures.length ? `${failures.length} failed task invocation${failures.length === 1 ? '' : 's'}` : 'No failed task records'), el('p', '', `Final run result: ${finalText}. Parent failures are not counted again.`)); panel.append(intro);
+        if (errorMessage) panel.append(el('p', 'error-summary', errorMessage));
+        let count = 0; const list = el('div', 'failure-list'); panel.append(list);
+        const more = button('Show more failures', 'btn', append);
+        function append() {
+            for (const node of failures.slice(count, count + 50)) {
+                const card = el('article', 'failure-card'), body = el('div', 'card-body');
+                body.append(el('div', 'path', [rootName,...node.path.map(part => part.kind === 'iteration' ? `#${part.index} ${part.name}` : part.name)].join(' / ')));
+                const heading = el('div', 'row spread'); heading.append(el('h2', '', node.name), badge(node));
+                body.append(heading, el('p', 'small muted', `${fmt(node.duration)}${node.raw.attempts?.length > 1 ? ` · ${node.raw.attempts.length} attempts` : ''}`), el('pre', '', node.raw.failureMessage || node.raw.consoleFooter || 'Open the console for failure details.'));
+                showExcerpt(body, node);
+                const footer = el('div', 'card-bottom row spread');
+                const actions = el('div', 'row');
+                actions.append(button('Open exact console ↗', 'btn', () => select(node.id)));
+                appendTaskLink(actions, node);
+                if (localRerunCommand(node, 'powershell')) {appendRerunControl(actions, node);}
+                footer.append(el('span', '', `Run: ${finalText}`), actions); card.append(body,footer); list.append(card);
+            }
+            count += 50; more.hidden = count >= failures.length;
+        }
+        append(); panel.append(more);
+    }
+    function renderTiming() {
+        const panel = $('panel-timing'); panel.replaceChildren();
+        const intro = el('div', 'section-intro');
+        intro.append(el('h2', '', 'Where the time went'), el('p', '', 'Bars share an elapsed clock. Parent duration includes child execution.'));
+        panel.append(intro);
+        const summary = el('div', 'timing-summary');
+        const longest = [...leafTasks].sort((a, b) => b.duration - a.duration)[0];
+        for (const [label, value, caption] of [['Wall time', fmt(total), 'Actual elapsed time'], ['Leaf task time', fmt(leafTasks.reduce((sum, node) => sum + node.duration, 0)), 'Excludes parent containers'], ['Longest task', longest ? fmt(longest.duration) : '?', 'Individual task invocation']]) {
+            const stat = el('div');
+            stat.append(el('div', 'eyebrow', label), el('div', 'stat-value num', value), el('div', 'small muted', caption));
+            summary.append(stat);
+            if (label === 'Longest task' && longest) {stat.append(executionPath(longest, true));}
+        }
+        panel.append(summary);
+        const grid = el('div', 'timing-grid'), gantt = el('section', 'timing-gantt'), slow = el('section', 'slowest-tasks');
+        const axis = el('div', 'gantt-axis');
+        axis.append(el('span', '', 'Task / Flow'));
+        const ticks = el('div', 'ticks');
+        for (const fraction of [0, .25, .5, .75, 1]) {ticks.append(el('span', '', fmt(total * fraction)));}
+        axis.append(ticks, el('span', '', 'Time')); gantt.append(axis);
+        const list = roots.length <= 20 ? roots : roots.slice(0, 20);
+        for (const node of list) {
+            const row = button('', 'gantt-row', () => select(node.id));
+            row.style.width = '100%'; row.style.textAlign = 'left'; row.append(el('span', 'label', node.name));
+            const track = el('div', 'gantt-track'), bar = el('div', `gantt-bar${node.hasFailure ? ' bad-bar' : ''}`);
+            bar.style.setProperty('--start', `${total ? node.start / total * 100 : 0}%`);
+            bar.style.setProperty('--width', `${total ? node.duration / total * 100 : 0}%`);
+            track.append(bar); row.append(track, el('span', 'num muted', fmt(node.duration))); gantt.append(row);
+        }
+        if (roots.length > 20) {gantt.append(el('p', 'timing-note', 'First 20 top-level invocations shown. The outline provides access to every execution.'));}
+        slow.append(el('h3', '', 'Slowest tasks'));
+        const previousFile = el('input', 'previous-run-input'); previousFile.type = 'file'; previousFile.accept = 'application/json,.json'; previousFile.setAttribute('aria-label', 'Compare with an earlier run JSON');
+        const compareMessage = el('p', 'small muted previous-run-summary', 'Choose an earlier JSON report from this Flow to compare durations.');
+        slow.append(previousFile, compareMessage);
+        const slowList = el('ol', 'slowest-list'); slow.append(slowList);
+        let previousTasks = new Map();
+        function taskPathKey(task) {
+            return `${String(task.workflowFile || '').replaceAll('\\', '/')}|${task.taskPath || task.taskId || task.taskName || ''}`;
+        }
+        function drawSlowest() {
+            slowList.replaceChildren();
+            for (const node of [...leafTasks].sort((a, b) => b.duration - a.duration).slice(0, 20)) {
+                const item = el('li', 'slowest-item');
+                const open = button('', 'slowest-open', () => select(node.id));
+                open.append(el('span', 'slowest-name', node.name), el('span', 'num', `${fmt(node.duration)} (${total ? (node.duration / total * 100).toFixed(1) : '0.0'}% of wall time)`));
+                const prior = previousTasks.get(taskPathKey(node.raw));
+                if (prior !== undefined) {open.append(el('span', 'small muted', `Previous: ${fmt(prior / 1000)}`));}
+                item.append(open); slowList.append(item);
+            }
+        }
+        previousFile.onchange = async () => {
+            compareMessage.textContent = '';
+            previousTasks = new Map();
+            if (!previousFile.files?.length) {drawSlowest(); compareMessage.textContent = 'Choose an earlier JSON report from this Flow to compare durations.'; return;}
+            try {
+                const earlier = JSON.parse(await previousFile.files[0].text());
+                if (earlier.workflowId !== run.workflowId || earlier.workflowFile !== run.workflowFile) {throw new Error('Choose a report from the same Flowbook and Flow.');}
+                for (const task of earlier.tasks || []) {
+                    const duration = Number(task.durationMs);
+                    if (Number.isFinite(duration)) {previousTasks.set(taskPathKey(task), duration);}
+                }
+                const previousDuration = Number(earlier.durationMs);
+                const currentDuration = Number(run.durationMs);
+                if (Number.isFinite(previousDuration) && Number.isFinite(currentDuration)) {
+                    const difference = currentDuration - previousDuration;
+                    compareMessage.textContent = `Previous run ${fmt(previousDuration / 1000)} | current ${fmt(currentDuration / 1000)} | ${difference <= 0 ? 'faster by' : 'slower by'} ${fmt(Math.abs(difference) / 1000)}.`;
+                }
+                drawSlowest();
+            } catch (error) {
+                previousTasks = new Map(); compareMessage.textContent = error.message || 'Could not read that JSON report.'; drawSlowest();
+            }
+        };
+        drawSlowest(); grid.append(gantt, slow); panel.append(grid);
+        for (const loop of ordered.filter(node => node.kind === 'loop').slice(0, 10)) {
+            const entries = children.get(loop.id).filter(node => node.kind === 'iteration');
+            if (!entries.length) {continue;}
+            const section = el('section', 'timing-box');
+            section.append(button(`${loop.name} ? ${entries.length} recorded iterations`, 'quiet', () => select(loop.id)));
+            const chart = el('div', 'distribution'), size = Math.ceil(entries.length / 240), max = Math.max(...entries.map(node => node.duration), .001);
+            chart.setAttribute('aria-label', `${loop.name}: iteration durations, maximum ${fmt(max)}. Aggregated ranges when over 240 iterations.`);
+            for (let start = 0; start < entries.length; start += size) {
+                const group = entries.slice(start, start + size), height = Math.max(...group.map(node => node.duration));
+                const bar = button('', group.some(node => node.hasFailure) ? 'failure-bar' : '', () => {const view = loopView(loop); view.page = Math.floor(start / 10); select(loop.id);});
+                bar.style.setProperty('--height', `${Math.max(1, height / max * 100)}%`);
+                bar.title = `Iterations ${group[0].index}?${group.at(-1).index}: maximum ${fmt(height)}`;
+                bar.setAttribute('aria-label', bar.title); chart.append(bar);
+            }
+            section.append(chart, el('p', 'timing-note', `In execution order. Height = elapsed time; maximum ${fmt(max)}. Red ranges contain failures. Select a range to browse its iterations.`));
+            panel.append(section);
+        }
+    }
+    function renderContext() {
+        const panel=$('panel-machine'); panel.replaceChildren();panel.append(el('h2','','Machine & context'));
+        const grid=el('dl','context-grid'), platform=run.platform||{};
+        for(const [label,value] of [...Object.entries(platform),...(run.context||[]).map(entry=>[entry.label,entry.value])]) {
+            const item=el('div');item.append(el('dt','',label === 'Workflow' ? 'Flow' : label),el('dd','',value));grid.append(item);
+        }
+        if (run.ciProvider && run.ciBuildUrl) {
+            const provenance = el('section', 'provenance-context'); provenance.append(el('h3', '', 'Run provenance')); appendProvenance(provenance); panel.append(provenance);
+        }
+        panel.append(grid,el('p','note',Object.keys(platform).length?'Platform inventory captured on the executing host at run start. Host memory totals and affinity counts are labelled; they are not peak usage measurements or a guarantee of container resources.':'This run did not record a hardware inventory. No information from the viewing computer is substituted.'));
+    }
+    function renderVariables() {
+        const panel = $('panel-variables'); panel.replaceChildren();
+        panel.append(el('h2', '', 'Run inputs'), el('p', 'input-note', 'Starting values are fixed snapshots. Later task assignments do not change them. Sensitive values are redacted.'));
+        if (!run.inputs) {panel.append(el('p', 'empty', 'Run input snapshots were not recorded for this run.')); return;}
+        const valueText = row => row.sensitive || row.state === 'redacted' ? '[redacted]' : row.state === 'omitted' ? 'Values omitted'
+            : row.state === 'unavailable' ? 'Not available at capture time' : row.state === 'unset' ? 'Not set'
+            : row.state === 'empty' || row.expanded === '' ? '(empty)' : row.expanded ?? 'Not recorded';
+        function table(host, rows, label) {
+            const toolbar = el('div', 'input-toolbar row spread'), searchLabel = el('label'), search = el('input', 'input-search');
+            search.type = 'search'; search.placeholder = 'Find a Flow variable…';
+            search.setAttribute('aria-label', `Find ${label}`); searchLabel.append(search); const count = el('span', 'small muted'); toolbar.append(searchLabel, count); host.append(toolbar);
+            const grid = el('table', 'input-table'), head = el('thead'), header = el('tr');
+            const labels = ['Name', 'Flowbook value', 'Expanded starting value', 'Source'];
+            labels.forEach(text => {const cell = el('th', '', text); cell.scope = 'col'; header.append(cell);}); head.append(header);
+            const body = el('tbody'); grid.append(head, body); host.append(grid);
+            let limit = 100; const more = button('Show more variables', 'btn', () => {limit += 100; draw();}); host.append(more);
+            function draw() {
+                const query = search.value.trim().toLowerCase();
+                const filtered = rows.filter(row => [row.name, row.group, row.source, row.specified, valueText(row)].join(' ').toLowerCase().includes(query));
+                body.replaceChildren(); count.textContent = `${filtered.length.toLocaleString()} of ${rows.length.toLocaleString()} variables`;
+                for (const row of filtered.slice(0, limit)) {
+                    const tr = el('tr'), name = el('td'); name.dataset.label = 'Name'; name.append(el('code', '', row.name));
+                    if (row.group) name.append(el('div', 'small muted', row.group)); tr.append(name);
+                    const values = [row.specified === null || row.specified === undefined ? 'Not declared' : row.specified === '' ? '(empty)' : row.specified, valueText(row), row.source || 'Not recorded'];
+                    values.forEach((text, index) => {const cell = el('td', index === values.length - 1 ? 'input-source' : 'input-value', text); cell.dataset.label = labels[index + 1]; if (row.state === 'redacted' && index < values.length - 1) cell.classList.add('input-redacted'); tr.append(cell);});
+                    body.append(tr);
+                }
+                if (!filtered.length) {const row = el('tr'), cell = el('td', 'empty', 'No matching variables.'); cell.colSpan = labels.length; row.append(cell); body.append(row);}
+                more.hidden = filtered.length <= limit;
+            }
+            search.oninput = () => {limit = 100; draw();}; draw();
+        }
+        const flows = el('section', 'input-section'); flows.append(el('h3', '', 'Flow variables'));
+        if (!run.inputs.flows?.length) flows.append(el('p', 'empty', 'No Flow input snapshot was recorded.'));
+        for (const scope of run.inputs.flows || []) {
+            const section = el('details', 'input-scope'); section.open = true;
+            section.append(el('summary', '', `${scope.workflowName || scope.workflowId || 'Flow'} · ${scope.capturedAt || 'Capture time not recorded'}`));
+            const body = el('div', 'input-scope-body'); body.append(el('p', 'small muted mono', scope.workflowFile || 'Unsaved Flowbook'));
+            const call = byExecution.get(String(scope.executionId)); if (call) body.append(button('Open first call ↗', 'quiet', () => select(call.id)));
+            table(body, scope.values || [], `variables in ${scope.workflowName || scope.workflowId || 'Flow'}`); section.append(body); flows.append(section);
+        }
+        panel.append(flows);
+        if (run.inputs.settings) {
+            const settings = run.inputs.settings, section = el('section', 'input-section');
+            section.append(el('h3', '', 'Machine settings'), el('p', 'small muted mono', settings.file || 'Settings source not recorded'));
+            section.append(el('p', 'input-note', 'Settings referenced by the selected run scope. Values are frozen at run start.'));
+            table(section, settings.values || [], 'machine settings'); panel.append(section);
+        }
+
+    }
+    function artifactHref(directory,file) {
+        const parts=[directory,...String(file).replaceAll('\\','/').split('/')].flatMap(part=>String(part).split('/'));
+        if(parts.some(part=>!part||part==='.'||part==='..'||part.includes('\\')))return null;
+        return 'artifacts/'+parts.map(encodeURIComponent).join('/');
+    }
+    function renderArtifacts() {
+        const panel=$('panel-artifacts');panel.append(el('h2','','Artifacts')); $('tab-artifacts').hidden=!(run.artifacts?.length);
+        for(const artifact of run.artifacts||[]) {
+            const details=el('details','task-info');details.append(el('summary','',`${artifact.name} · ${artifact.files?.length||0} files · ${Number(artifact.bytes||0).toLocaleString()} bytes`));const list=el('ul','artifact-list');
+            for(const file of artifact.files||[]) {const item=el('li'),href=artifactHref(artifact.directory||artifact.name,file);if(href){const a=el('a','',file);a.href=href;item.append(a);}else item.textContent=file;list.append(item);}details.append(list);panel.append(details);
+        }
+    }
+    function renderTests() {
+        const panel=$('panel-tests'), tests=run.testResults||[], errors=run.testResultErrors||[];
+        $('tab-tests').hidden=!tests.length&&!errors.length;
+        panel.append(el('h2','',`Test results · ${tests.length} cases`));
+        const counts=tests.reduce((sum,test)=>{sum[test.status]=(sum[test.status]||0)+1;return sum;},{});
+        panel.append(el('p','small muted',`${counts.passed||0} passed · ${(counts.failed||0)+(counts.errored||0)} failed or errored · ${counts.skipped||0} skipped`));
+        errors.forEach(error=>panel.append(el('p','error-summary',error)));
+        let shown=0;const list=el('div');panel.append(list);const more=button('Show more test cases','btn',append);
+        const sorted=[...tests].sort((a,b)=>Number(/failed|errored/.test(b.status))-Number(/failed|errored/.test(a.status)));
+        function append(){for(const test of sorted.slice(shown,shown+100)) {
+            const details=el('details','test-case');details.append(el('summary','',`${test.status}: ${[test.suite,test.className,test.name].filter(Boolean).join(' / ')}`));
+            for(const [label,value]of[['Diagnostics',test.diagnostics],['Standard output',test.stdout],['Standard error',test.stderr]])if(value)details.append(el('h3','',label),el('pre','',value));
+            const task=byExecution.get(String(test.executionId));if(task)details.append(button('Open owning task','btn',()=>select(task.id)));list.append(details);
+        }shown+=100;more.hidden=shown>=tests.length;}
+        append();panel.append(more);
+    }
+    document.querySelectorAll('[role=tab]').forEach(tab=>{
+        tab.onclick=()=>switchTab(tab.id.slice(4));tab.onkeydown=event=>{
+            if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();
+            const tabs=[...document.querySelectorAll('[role=tab]')].filter(node=>!node.hidden),index=tabs.indexOf(tab);
+            const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();switchTab(tabs[next].id.slice(4));
+        };
+    });
+    $('filter-all').onclick=()=>{state.failedOnly=false;renderTree();};
+    $('filter-failed').onclick=()=>{state.failedOnly=true;renderTree();};
+    $('search').oninput=event=>{state.query=event.target.value.trim().toLowerCase();state.rowLimit=200;if($('search-output').checked){searchRunOutput(state.query);}else{state.outputMatches=new Map();renderTree();}};
+    $('search-output').onchange=()=>searchRunOutput(state.query);
+    $('search').onkeydown=event=>{if(event.key==='Enter'&&$('search-output').checked){const match=ordered.find(node=>state.outputMatches.has(node.id));if(match){select(match.id);}}};
+    $('review-failures').onclick=()=>switchTab('failures');
+    $('theme').textContent=initialTheme==='dark'?'Light theme':'Dark theme';
+    $('theme').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'Light theme':'Dark theme';try{localStorage.setItem('shunter-report-theme',document.documentElement.dataset.theme);}catch{}};
+    let goPending=false;
+    window.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input,textarea,select,[contenteditable=true]')) {return;}
+        if (goPending) {
+            goPending = false;
+            if (event.key.toLowerCase() === 'e') {
+                event.preventDefault();
+                const node = byId.get(state.selected);
+                if (node) {
+                    const first = outputInfo(node).focus;
+                    if (first !== undefined) {state.line = first + 1; renderDetail(); document.querySelector('#detail .focus-line')?.scrollIntoView({block:'center'});}
+                }
+                return;
+            }
+        }
+        if (event.key.toLowerCase() === 'g') {goPending = true; setTimeout(() => {goPending = false;}, 900); return;}
+        if (event.key === '/') {event.preventDefault(); document.querySelector('.console-search')?.focus(); return;}
+        if ((event.key.toLowerCase() === 'j' || event.key.toLowerCase() === 'k') && failures.length) {
+            event.preventDefault();
+            let index = failures.findIndex(node => node.id === state.selected);
+            index = (index + (event.key.toLowerCase() === 'j' ? 1 : -1) + failures.length) % failures.length;
+            select(failures[index].id);
+        }
+    });
+    window.addEventListener('hashchange',()=>{const params=new URLSearchParams(location.hash.slice(1)),id=params.get('execution'),line=Number(params.get('line'))||0;if(id&&(id!==state.selected||line!==state.line))select(id,false,line);});
+    renderSummary();renderTree();renderFailures();renderTiming();renderContext();renderVariables();renderArtifacts();renderTests();
+    $('detail').append(el('p', 'empty', 'Loading selected task details...'));
+    $('report-app').hidden=false; $('theme').hidden=false;
+    const fallback=$('flow-static-report');if(fallback)fallback.hidden=true;
+    requestAnimationFrame(() => {requestAnimationFrame(() => {renderDetail();});});
+})();
+
+</script>
+</body>
+</html>

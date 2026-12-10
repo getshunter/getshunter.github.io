@@ -1,0 +1,17 @@
+# Shunter agent documentation
+
+Start here: [AI agent Flowbook guide](https://getshunter.github.io/docs/for-agents/)
+Full single-file reference: [llms-full.txt](https://getshunter.github.io/llms-full.txt)
+
+Core references:
+- [Flowbook format](https://getshunter.github.io/docs/format/)
+- [Task reference](https://getshunter.github.io/docs/tasks/)
+- [CLI reference](https://getshunter.github.io/docs/cli/)
+- [Build reports](https://getshunter.github.io/docs/reports/)
+- [CI migration guide](https://getshunter.github.io/docs/migrate-ci/)
+- [Known limitations](https://getshunter.github.io/docs/known-limitations/)
+- [Flowbook JSON Schema](https://getshunter.github.io/schema/flowbook.schema.json)
+
+Migration:
+- [Copy-paste prompt](https://getshunter.github.io/docs/agent-migration-prompt/)
+- [Migration gallery](https://getshunter.github.io/docs/migration-examples/)
