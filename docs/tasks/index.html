@@ -223,8 +223,28 @@
 </tr>
 <tr>
 <td><code dir="auto">for-each</code></td>
-<td>Execute child tasks for every item. Item and index variables are scoped to the loop and restored afterwards.</td>
-<td><code dir="auto">items-source</code>, <code dir="auto">items</code>, <code dir="auto">pattern</code>, <code dir="auto">exclude</code>, <code dir="auto">items-variable</code>, <code dir="auto">item-variable</code>, <code dir="auto">index-variable</code>, <code dir="auto">continue-on-item-failure</code></td>
+<td>Execute child tasks for every item. Item, value, and index variables are scoped to the loop and restored afterwards.</td>
+<td><code dir="auto">items-source</code>, <code dir="auto">items</code>, <code dir="auto">pattern</code>, <code dir="auto">exclude</code>, <code dir="auto">items-variable</code>, <code dir="auto">delimiter</code>, <code dir="auto">range-start</code>, <code dir="auto">range-end</code>, <code dir="auto">range-step</code>, <code dir="auto">data-source</code>, <code dir="auto">data-file-path</code>, <code dir="auto">data-text</code>, <code dir="auto">data-format</code>, <code dir="auto">data-path</code>, <code dir="auto">value-variable</code>, <code dir="auto">file-path</code>, <code dir="auto">comment-prefix</code>, <code dir="auto">regex-input</code>, <code dir="auto">regex-pattern</code>, <code dir="auto">case-insensitive</code>, <code dir="auto">capture-group</code>, <code dir="auto">item-variable</code>, <code dir="auto">index-variable</code>, <code dir="auto">continue-on-item-failure</code></td>
+</tr>
+<tr>
+<td><code dir="auto">while</code></td>
+<td>Repeat child tasks while the configured condition evaluates to true. Index variable is scoped to the loop and restored afterwards.</td>
+<td><code dir="auto">mode</code>, <code dir="auto">left</code>, <code dir="auto">operator</code>, <code dir="auto">right</code>, <code dir="auto">condition</code>, <code dir="auto">index-variable</code>, <code dir="auto">max-iterations</code>, <code dir="auto">fail-on-max-iterations</code>, <code dir="auto">continue-on-item-failure</code></td>
+</tr>
+<tr>
+<td><code dir="auto">repeat-until</code></td>
+<td>Execute child tasks at least once and repeat until the configured condition evaluates to true. Index variable is scoped to the loop and restored afterwards.</td>
+<td><code dir="auto">mode</code>, <code dir="auto">left</code>, <code dir="auto">operator</code>, <code dir="auto">right</code>, <code dir="auto">condition</code>, <code dir="auto">index-variable</code>, <code dir="auto">max-iterations</code>, <code dir="auto">fail-on-max-iterations</code>, <code dir="auto">continue-on-item-failure</code></td>
+</tr>
+<tr>
+<td><code dir="auto">break</code></td>
+<td>Exit the innermost enclosing loop (For Each, While, or Repeat Until).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code dir="auto">continue</code></td>
+<td>Skip the rest of the current iteration and continue with the next iteration of the innermost enclosing loop.</td>
+<td>—</td>
 </tr>
 <tr>
 <td><code dir="auto">parallel</code></td>
@@ -380,12 +400,12 @@
 </tr>
 <tr>
 <td><code dir="auto">ConditionMode</code></td>
-<td><code dir="auto">if.mode</code>, <code dir="auto">else-if.mode</code>, <code dir="auto">fail-if.mode</code></td>
+<td><code dir="auto">if.mode</code>, <code dir="auto">else-if.mode</code>, <code dir="auto">fail-if.mode</code>, <code dir="auto">while.mode</code>, <code dir="auto">repeat-until.mode</code></td>
 <td><code dir="auto">Python</code>, <code dir="auto">Compare</code></td>
 </tr>
 <tr>
 <td><code dir="auto">CompareOperator</code></td>
-<td><code dir="auto">if.operator</code>, <code dir="auto">else-if.operator</code>, <code dir="auto">fail-if.operator</code></td>
+<td><code dir="auto">if.operator</code>, <code dir="auto">else-if.operator</code>, <code dir="auto">fail-if.operator</code>, <code dir="auto">while.operator</code>, <code dir="auto">repeat-until.operator</code></td>
 <td><code dir="auto">Equals</code>, <code dir="auto">NotEquals</code>, <code dir="auto">Contains</code>, <code dir="auto">NotContains</code>, <code dir="auto">Matches</code>, <code dir="auto">Exists</code>, <code dir="auto">NotExists</code>, <code dir="auto">Empty</code>, <code dir="auto">NotEmpty</code>, <code dir="auto">IsTrue</code>, <code dir="auto">IsFalse</code></td>
 </tr>
 <tr>
@@ -400,7 +420,7 @@
 </tr>
 <tr>
 <td><code dir="auto">DataFormat</code></td>
-<td><code dir="auto">read-data-value.format</code>, <code dir="auto">write-data-value.format</code>, <code dir="auto">validate-data.data-format</code>, <code dir="auto">compare-data.left-format</code>, <code dir="auto">compare-data.right-format</code></td>
+<td><code dir="auto">read-data-value.format</code>, <code dir="auto">write-data-value.format</code>, <code dir="auto">for-each.data-format</code>, <code dir="auto">validate-data.data-format</code>, <code dir="auto">compare-data.left-format</code>, <code dir="auto">compare-data.right-format</code></td>
 <td><code dir="auto">Auto</code>, <code dir="auto">Json</code>, <code dir="auto">Yaml</code>, <code dir="auto">Toml</code>, <code dir="auto">Ini</code></td>
 </tr>
 <tr>
@@ -416,7 +436,7 @@
 <tr>
 <td><code dir="auto">ItemsSource</code></td>
 <td><code dir="auto">for-each.items-source</code></td>
-<td><code dir="auto">List</code>, <code dir="auto">Glob</code>, <code dir="auto">Variable</code></td>
+<td><code dir="auto">List</code>, <code dir="auto">Variable</code>, <code dir="auto">Glob</code>, <code dir="auto">FileLines</code>, <code dir="auto">Range</code>, <code dir="auto">Data</code>, <code dir="auto">Regex</code></td>
 </tr>
 <tr>
 <td><code dir="auto">ArchiveFormat</code></td>
@@ -435,7 +455,7 @@
 </tr>
 <tr>
 <td><code dir="auto">DataSource</code></td>
-<td><code dir="auto">read-data-value.source</code></td>
+<td><code dir="auto">read-data-value.source</code>, <code dir="auto">for-each.data-source</code></td>
 <td><code dir="auto">File</code>, <code dir="auto">Text</code></td>
 </tr>
 <tr>
