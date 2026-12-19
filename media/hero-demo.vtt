@@ -2,11 +2,11 @@ WEBVTT
 
 1
 00:00:00.000 --> 00:00:17.233
-CI failed. Open the Shunter report — no digging through raw logs.
+CI failed. Open the Shunter report instead of digging through raw logs.
 
 2
 00:00:17.233 --> 00:00:29.599
-Open the exact same Flowbook locally on Windows — no Docker.
+Open the exact same Flowbook locally on Windows without Docker.
 
 3
 00:00:29.599 --> 00:00:48.432
@@ -14,7 +14,7 @@ Set a breakpoint, pause before tests, and inspect variables.
 
 4
 00:00:48.432 --> 00:01:14.532
-Edit the command, reorder tasks, and rerun locally — zero CI roundtrips.
+Edit the command, reorder tasks, and rerun locally with zero CI roundtrips.
 
 5
 00:01:14.532 --> 00:01:33.498
