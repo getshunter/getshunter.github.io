@@ -98,8 +98,8 @@
 </tr>
 <tr>
 <td><code dir="auto">run-python</code></td>
-<td>Run a Python script or inline Python code in the worker.</td>
-<td><code dir="auto">run-python-script</code>, <code dir="auto">path-to-python-script</code>, <code dir="auto">run-inline-python-script</code>, <code dir="auto">inline-python-script</code></td>
+<td>Run a Python script or inline Python code in the Shunter worker or an external Python process.</td>
+<td><code dir="auto">python-runtime</code>, <code dir="auto">python-executable</code>, <code dir="auto">source</code>, <code dir="auto">path-to-python-script</code>, <code dir="auto">inline-python-script</code>, <code dir="auto">parameters</code>, <code dir="auto">working-directory</code>, <code dir="auto">unbuffered-output</code>, <code dir="auto">expected-exit-code</code>, <code dir="auto">log-output</code></td>
 </tr>
 <tr>
 <td><code dir="auto">set-variable</code></td>
@@ -159,7 +159,7 @@
 <tr>
 <td><code dir="auto">run-powershell</code></td>
 <td>Run a script file or inline PowerShell code.</td>
-<td><code dir="auto">powershell-version</code>, <code dir="auto">run-powershell-script</code>, <code dir="auto">path-to-powershell-script</code>, <code dir="auto">run-inline-powershell-script</code>, <code dir="auto">inline-powershell-script</code>, <code dir="auto">parameters</code>, <code dir="auto">working-directory</code></td>
+<td><code dir="auto">powershell-version</code>, <code dir="auto">powershell-executable</code>, <code dir="auto">source</code>, <code dir="auto">path-to-powershell-script</code>, <code dir="auto">inline-powershell-script</code>, <code dir="auto">parameters</code>, <code dir="auto">working-directory</code>, <code dir="auto">execution-policy</code>, <code dir="auto">non-interactive</code>, <code dir="auto">error-action-preference</code>, <code dir="auto">expected-exit-code</code>, <code dir="auto">log-output</code></td>
 </tr>
 <tr>
 <td><code dir="auto">fail</code></td>
@@ -339,12 +339,12 @@
 <tr>
 <td><code dir="auto">find-tool</code></td>
 <td>Locate an executable on PATH or extra search directories and optionally check its version.</td>
-<td><code dir="auto">tool</code>, <code dir="auto">search-paths</code>, <code dir="auto">output-variable</code>, <code dir="auto">version-arguments</code>, <code dir="auto">version-pattern</code>, <code dir="auto">version-capture-group</code>, <code dir="auto">version-variable</code>, <code dir="auto">fail-if-not-found</code></td>
+<td><code dir="auto">tool</code>, <code dir="auto">search-paths</code>, <code dir="auto">output-variable</code>, <code dir="auto">version-arguments</code>, <code dir="auto">version-pattern</code>, <code dir="auto">version-capture-group</code>, <code dir="auto">version-variable</code>, <code dir="auto">directory-variable</code>, <code dir="auto">add-to-path</code>, <code dir="auto">fail-if-not-found</code></td>
 </tr>
 <tr>
 <td><code dir="auto">run-shell-script</code></td>
 <td>Run a POSIX shell script file or inline Bash/sh code.</td>
-<td><code dir="auto">shell</code>, <code dir="auto">run-shell-script</code>, <code dir="auto">path-to-shell-script</code>, <code dir="auto">run-inline-shell-script</code>, <code dir="auto">inline-shell-script</code>, <code dir="auto">parameters</code>, <code dir="auto">working-directory</code>, <code dir="auto">fail-on-error</code>, <code dir="auto">expected-exit-code</code>, <code dir="auto">log-output</code></td>
+<td><code dir="auto">shell</code>, <code dir="auto">shell-executable</code>, <code dir="auto">source</code>, <code dir="auto">path-to-shell-script</code>, <code dir="auto">inline-shell-script</code>, <code dir="auto">expand-variables</code>, <code dir="auto">parameters</code>, <code dir="auto">working-directory</code>, <code dir="auto">fail-on-error</code>, <code dir="auto">trace-commands</code>, <code dir="auto">login-shell</code>, <code dir="auto">expected-exit-code</code>, <code dir="auto">log-output</code></td>
 </tr>
 <tr>
 <td><code dir="auto">http-request</code></td>
@@ -360,6 +360,16 @@
 <td><code dir="auto">merge-test-reports</code></td>
 <td>Merge JUnit XML reports matched by a glob into one deterministic JUnit XML file and optional summary JSON.</td>
 <td><code dir="auto">pattern</code>, <code dir="auto">exclude</code>, <code dir="auto">base-directory</code>, <code dir="auto">destination</code>, <code dir="auto">overwrite</code>, <code dir="auto">fail-if-no-match</code>, <code dir="auto">fail-on-test-failure</code>, <code dir="auto">output-variable</code></td>
+</tr>
+<tr>
+<td><code dir="auto">set-environment</code></td>
+<td>Set, unset, or update PATH environment variables for subsequent tasks in this Flow and any Flows it calls.</td>
+<td><code dir="auto">variables</code>, <code dir="auto">prepend-path</code>, <code dir="auto">append-path</code></td>
+</tr>
+<tr>
+<td><code dir="auto">load-environment</code></td>
+<td>Import environment variables from an activation command (such as VsDevCmd.bat or a virtualenv script), a .env file, or Visual Studio (MSVC) for subsequent tasks in this Flow and any Flows it calls.</td>
+<td><code dir="auto">source</code>, <code dir="auto">command</code>, <code dir="auto">file-path</code>, <code dir="auto">working-directory</code>, <code dir="auto">arch</code>, <code dir="auto">host-arch</code>, <code dir="auto">toolset</code>, <code dir="auto">vs-version</code>, <code dir="auto">include-prerelease</code>, <code dir="auto">only-changed</code>, <code dir="auto">include-pattern</code>, <code dir="auto">exclude-pattern</code></td>
 </tr>
 </tbody>
 </table>
@@ -446,7 +456,7 @@
 <tr>
 <td><code dir="auto">PowershellVersion</code></td>
 <td><code dir="auto">run-powershell.powershell-version</code></td>
-<td><code dir="auto">PowerShell7</code>, <code dir="auto">WindowsPowerShell51</code></td>
+<td><code dir="auto">PowerShell7</code>, <code dir="auto">WindowsPowerShell51</code>, <code dir="auto">Auto</code>, <code dir="auto">Custom</code></td>
 </tr>
 <tr>
 <td><code dir="auto">FailureAction</code></td>
@@ -466,7 +476,7 @@
 <tr>
 <td><code dir="auto">ShellKind</code></td>
 <td><code dir="auto">run-shell-script.shell</code></td>
-<td><code dir="auto">Auto</code>, <code dir="auto">Bash</code>, <code dir="auto">Sh</code>, <code dir="auto">Zsh</code></td>
+<td><code dir="auto">Auto</code>, <code dir="auto">Bash</code>, <code dir="auto">Sh</code>, <code dir="auto">Zsh</code>, <code dir="auto">Custom</code></td>
 </tr>
 <tr>
 <td><code dir="auto">HttpMethod</code></td>
@@ -477,6 +487,31 @@
 <td><code dir="auto">EndpointCheckMode</code></td>
 <td><code dir="auto">wait-for-endpoint.mode</code></td>
 <td><code dir="auto">Http</code>, <code dir="auto">Tcp</code></td>
+</tr>
+<tr>
+<td><code dir="auto">EnvironmentSource</code></td>
+<td><code dir="auto">load-environment.source</code></td>
+<td><code dir="auto">Command</code>, <code dir="auto">DotEnv</code>, <code dir="auto">VisualStudio</code></td>
+</tr>
+<tr>
+<td><code dir="auto">PowershellExecutionPolicy</code></td>
+<td><code dir="auto">run-powershell.execution-policy</code></td>
+<td><code dir="auto">Default</code>, <code dir="auto">Bypass</code>, <code dir="auto">RemoteSigned</code>, <code dir="auto">Unrestricted</code>, <code dir="auto">AllSigned</code></td>
+</tr>
+<tr>
+<td><code dir="auto">PowershellErrorAction</code></td>
+<td><code dir="auto">run-powershell.error-action-preference</code></td>
+<td><code dir="auto">Stop</code>, <code dir="auto">Continue</code>, <code dir="auto">SilentlyContinue</code>, <code dir="auto">Default</code></td>
+</tr>
+<tr>
+<td><code dir="auto">ScriptSource</code></td>
+<td><code dir="auto">run-python.source</code>, <code dir="auto">run-powershell.source</code>, <code dir="auto">run-shell-script.source</code></td>
+<td><code dir="auto">Inline</code>, <code dir="auto">File</code></td>
+</tr>
+<tr>
+<td><code dir="auto">PythonRuntime</code></td>
+<td><code dir="auto">run-python.python-runtime</code></td>
+<td><code dir="auto">Worker</code>, <code dir="auto">External</code></td>
 </tr>
 </tbody>
 </table>
