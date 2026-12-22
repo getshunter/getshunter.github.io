@@ -358,8 +358,8 @@
 </tr>
 <tr>
 <td><code dir="auto">merge-test-reports</code></td>
-<td>Merge JUnit XML reports matched by a glob into one deterministic JUnit XML file and optional summary JSON.</td>
-<td><code dir="auto">pattern</code>, <code dir="auto">exclude</code>, <code dir="auto">base-directory</code>, <code dir="auto">destination</code>, <code dir="auto">overwrite</code>, <code dir="auto">fail-if-no-match</code>, <code dir="auto">fail-on-test-failure</code>, <code dir="auto">output-variable</code></td>
+<td>Merge JUnit XML, TRX, or NUnit XML test reports matched by a glob into one deterministic JUnit XML file and optional summary JSON.</td>
+<td><code dir="auto">pattern</code>, <code dir="auto">format</code>, <code dir="auto">exclude</code>, <code dir="auto">base-directory</code>, <code dir="auto">destination</code>, <code dir="auto">overwrite</code>, <code dir="auto">fail-if-no-match</code>, <code dir="auto">fail-on-test-failure</code>, <code dir="auto">output-variable</code></td>
 </tr>
 <tr>
 <td><code dir="auto">set-environment</code></td>
@@ -512,6 +512,11 @@
 <td><code dir="auto">PythonRuntime</code></td>
 <td><code dir="auto">run-python.python-runtime</code></td>
 <td><code dir="auto">Worker</code>, <code dir="auto">External</code></td>
+</tr>
+<tr>
+<td><code dir="auto">TestReportFormat</code></td>
+<td><code dir="auto">merge-test-reports.format</code></td>
+<td><code dir="auto">Auto</code>, <code dir="auto">JUnit</code>, <code dir="auto">Trx</code>, <code dir="auto">NUnit</code></td>
 </tr>
 </tbody>
 </table>
