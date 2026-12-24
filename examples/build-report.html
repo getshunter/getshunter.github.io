@@ -5,10 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build Widget | Shunter example report</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23135086'/%3E%3Cstop offset='100%25' stop-color='%232b6bad'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3.5' y='3.5' width='57' height='57' rx='13' fill='url(%23g)' stroke='%23d7eaff' stroke-width='1.5'/%3E%3Cpath d='M19.5 19.5H36V44.5H19.5M36 32H46' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='19.5' cy='19.5' r='3.8' fill='%23fff'/%3E%3Ccircle cx='36' cy='19.5' r='3.8' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='3.8' fill='%23fff'/%3E%3Ccircle cx='19.5' cy='44.5' r='3.8' fill='%23fff'/%3E%3Ccircle cx='36' cy='44.5' r='3.8' fill='%23fff'/%3E%3Ccircle cx='46' cy='32' r='4.2' fill='%239de6c3'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--bg:#f6f7f4;--surface:#fff;--soft:#f0f2ed;--text:#202b28;--muted:#64716b;--line:#dce2db;--green:#17684e;--green-bg:#e5f2e9;--red:#b63240;--red-bg:#fbecef;--amber:#8b6020;--amber-bg:#fff2d6;--proc:#2f4eb8;--proc-bg:#eaeeff;--proc-border:#9eb2f0;--accent:#297563;--active-bg:#202b28;--active-text:#fff;--active-border:#202b28;--console:#17211f;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:0 4px 22px #20362806}
+:root{color-scheme:light;--bg:#f6f7f4;--surface:#fff;--soft:#f0f2ed;--text:#202b28;--muted:#64716b;--line:#dce2db;--green:#17684e;--green-bg:#e5f2e9;--red:#b63240;--red-bg:#fbecef;--amber:#8b6020;--amber-bg:#fff2d6;--proc:#2f4eb8;--proc-bg:#eaeeff;--proc-border:#9eb2f0;--accent:#297563;--active-bg:#202b28;--active-text:#fff;--active-border:#202b28;--console:#17211f;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:0 4px 22px #20362806;--sig-green:#189a60;--sig-amber:#d98614;--sig-red:#d63444;--sig-off:#9ca6a2;--sig-panel:rgba(22,38,34,.042);--sig-rail:rgba(100,113,107,.38);--sig-sleeper:rgba(100,113,107,.16);--sig-joint:rgba(100,113,107,.54);--sig-label:rgba(100,113,107,.58);--sig-bezel:#f8faf9;--sig-bezel-stroke:rgba(42,58,52,.36);--sig-consist-outline:rgba(255,255,255,.92)}
 
-[data-theme=dark]{color-scheme:dark;--bg:#131b18;--surface:#1b2520;--soft:#253029;--text:#e3eae4;--muted:#a3b2a8;--line:#344239;--green:#8ad6ad;--green-bg:#263c30;--red:#ff9aab;--red-bg:#432a31;--amber:#e9c080;--amber-bg:#403721;--proc:#9db6ff;--proc-bg:#1c2642;--proc-border:#405a9e;--accent:#8ad6ad;--active-bg:#263c30;--active-text:#8ad6ad;--active-border:#5ea882;--console:#101814;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:none}
+[data-theme=dark]{color-scheme:dark;--bg:#131b18;--surface:#1b2520;--soft:#253029;--text:#e3eae4;--muted:#a3b2a8;--line:#344239;--green:#8ad6ad;--green-bg:#263c30;--red:#ff9aab;--red-bg:#432a31;--amber:#e9c080;--amber-bg:#403721;--proc:#9db6ff;--proc-bg:#1c2642;--proc-border:#405a9e;--accent:#8ad6ad;--active-bg:#263c30;--active-text:#8ad6ad;--active-border:#5ea882;--console:#101814;--console-text:#dde9e3;--console-muted:#91a59b;--shadow:none;--sig-green:#4ade80;--sig-amber:#fbbf24;--sig-red:#f87171;--sig-off:#788480;--sig-panel:rgba(0,0,0,.22);--sig-rail:rgba(163,178,168,.36);--sig-sleeper:rgba(163,178,168,.16);--sig-joint:rgba(163,178,168,.56);--sig-label:rgba(163,178,168,.52);--sig-bezel:#141a18;--sig-bezel-stroke:rgba(255,255,255,.18);--sig-consist-outline:rgba(27,37,32,.88)}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
@@ -52,7 +53,31 @@ small,.small{font-size:12px}
 .brand-logo-dark{display:none}
 [data-theme=dark] .brand-logo-light{display:none}
 [data-theme=dark] .brand-logo-dark{display:block}
-.mark{background:var(--green);color:var(--surface);border-radius:7px;width:27px;height:27px;display:grid;place-items:center;font:700 17px Consolas,monospace}
+.mark{display:block;width:27px;height:27px;flex-shrink:0}
+.signal-track-section{margin-top:12px;border-radius:6px;background:var(--sig-panel);border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent);overflow:hidden;position:relative}
+.signal-track-svg{display:block;width:100%;height:26px}
+.signal-block-hit{fill:transparent;cursor:pointer;transition:fill .12s}
+.signal-block-hit:hover{fill:color-mix(in srgb,var(--accent) 7%,transparent)}
+.signal-block-hit:focus-visible{outline:none;fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent);stroke-width:1}
+.signal-block-label{font:600 8.5px/1 Consolas,"Cascadia Code",monospace;fill:var(--sig-label);pointer-events:none;user-select:none}
+.signal-sleeper{stroke:var(--sig-sleeper);stroke-width:1}
+.signal-joint{stroke:var(--sig-joint);stroke-width:1.15;stroke-linecap:round}
+.signal-post{stroke:var(--sig-joint);stroke-width:1.15;stroke-linecap:round}
+.signal-rail-base{stroke:var(--sig-rail);stroke-width:1.65;stroke-linecap:round}
+.signal-rail-green{stroke:var(--sig-green);stroke-width:1.95;stroke-linecap:round;opacity:.72}
+.signal-rail-amber{stroke:var(--sig-amber);stroke-width:2.3;stroke-linecap:round}
+.signal-rail-red{stroke:var(--sig-red);stroke-width:2.3;stroke-linecap:round}
+.signal-rail-active{stroke:var(--accent);stroke-width:2.3;stroke-linecap:round}
+.signal-rail-glow{stroke-width:5;stroke-linecap:round;opacity:.22;pointer-events:none}
+.signal-chevron{fill:none;stroke:var(--sig-green);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
+.signal-lamp-bezel{fill:var(--sig-bezel);stroke:var(--sig-bezel-stroke);stroke-width:.9}
+.signal-lamp-halo{opacity:.26;pointer-events:none}
+.signal-lamp-spec{fill:#fff;opacity:.68;pointer-events:none}
+.signal-consist-coupler{stroke-width:1.25;stroke-linecap:round;opacity:.82}
+.signal-consist-halo{opacity:.2}
+.signal-consist-car{stroke:var(--sig-consist-outline);stroke-width:1}
+.signal-consist-headlight{fill:#fff;opacity:.92}
+@media print{.signal-track-section{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .brandbar .divider{height:18px;width:1px;background:var(--line);margin:0 7px}
 .container{max-width:1438px;margin:auto;padding:6px 36px 35px}
 .run-heading{align-items:flex-start}
@@ -655,10 +680,11 @@ button.crumb:hover{text-decoration:underline;color:var(--green)}
 </style>
 </head>
 <body>
-<header class="brandbar"><div class="row"><a class="brand brand-link" href="https://getshunter.github.io/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">s</span> shunter</a><span class="divider"></span><span class="muted small file-label mono" id="book-name"></span></div><div class="row"><span class="muted small">Run report</span><button class="btn" id="theme" hidden>Dark theme</button></div></header>
+<header class="brandbar"><div class="row"><a class="brand brand-link" href="https://getshunter.github.io/" target="_blank" rel="noopener noreferrer"><svg class="mark" viewBox="0 0 64 64" width="27" height="27" aria-hidden="true"><defs><linearGradient id="shunter-mark-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#135086"/><stop offset="100%" stop-color="#2b6bad"/></linearGradient></defs><rect x="3.5" y="3.5" width="57" height="57" rx="13" fill="url(#shunter-mark-bg)" stroke="#d7eaff" stroke-width="1.5"/><path d="M19.5 19.5H36V44.5H19.5M36 32H46" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="19.5" r="3.8" fill="#fff"/><circle cx="36" cy="19.5" r="3.8" fill="#fff"/><circle cx="36" cy="32" r="3.8" fill="#fff"/><circle cx="19.5" cy="44.5" r="3.8" fill="#fff"/><circle cx="36" cy="44.5" r="3.8" fill="#fff"/><circle cx="46" cy="32" r="4.2" fill="#9de6c3"/></svg> shunter</a><span class="divider"></span><span class="muted small file-label mono" id="book-name"></span></div><div class="row"><span class="muted small">Run report</span><button class="btn" id="theme" hidden>Dark theme</button></div></header>
 <main class="container">
 <div id="report-app" hidden>
 <section class="run-heading row spread" aria-label="Run summary"><div><div class="eyebrow">Flow execution report</div><h1><span id="flow-name"></span> <span class="run-id mono" id="run-id"></span></h1><div class="row small muted" id="run-subtitle"></div></div><div class="heading-meta"><span class="pill" id="run-status"></span><div class="small muted" id="run-description"></div></div></section>
+<section class="signal-track-section" id="signal-track" aria-label="Run signal blocks" hidden></section>
 <section class="stats" id="stats" aria-label="Run metrics"></section>
 <section class="verdict" id="verdict" aria-label="Run verdict"></section>
 <nav class="tabs" role="tablist" aria-label="Report sections"><button class="tab" id="tab-log" role="tab" aria-selected="true" aria-controls="panel-log">Execution</button><button class="tab" id="tab-failures" role="tab" aria-selected="false" aria-controls="panel-failures">Failures <span class="count" id="failure-count"></span></button><button class="tab" id="tab-timing" role="tab" aria-selected="false" aria-controls="panel-timing">Timing</button><button class="tab" id="tab-variables" role="tab" aria-selected="false" aria-controls="panel-variables">Variables</button><button class="tab" id="tab-machine" role="tab" aria-selected="false" aria-controls="panel-machine">Machine &amp; context</button><button class="tab" id="tab-artifacts" role="tab" aria-selected="false" aria-controls="panel-artifacts" hidden>Artifacts</button><button class="tab" id="tab-tests" role="tab" aria-selected="false" aria-controls="panel-tests" hidden>Test results <span class="count" id="test-failure-count"></span></button></nav>
@@ -676,13 +702,13 @@ button.crumb:hover{text-decoration:underline;color:var(--green)}
 </section>
 <footer class="footer row spread"><span>Made with <a href="https://getshunter.github.io/" target="_blank" rel="noopener noreferrer">Shunter</a> <span aria-hidden="true">/</span> A run worth reading.</span><span>Self-contained HTML report</span></footer>
 </div>
-<section id="flow-static-report"><h2>Build Widget</h2><p>Run ID: website-demo</p><p>Result: Failed</p><p>Working directory: .</p><details id="flow-inputs"><summary>Variables</summary><h3>Flow variables: Build Widget</h3><p>build.flowbook — Run start</p><table><thead><tr><th>Name</th><th>Flowbook value</th><th>Expanded starting value</th><th>Source</th></tr></thead><tbody><tr><td>ConfigVersion</td><td>pending</td><td>pending</td><td>Flowbook</td></tr><tr><td>ExpectedConfigVersion</td><td>3</td><td>3</td><td>Flowbook</td></tr><tr><td>RunId</td><td>Not declared</td><td>website-demo</td><td>CLI override</td></tr></tbody></table><h3>Machine settings</h3><p>[external]/settings.local.yml</p><table><thead><tr><th>Key</th><th>Specified value</th><th>Resolved value</th></tr></thead><tbody></tbody></table></details><details open><summary>Prepare workspace — Passed (Duration: 00:00:00.003)</summary><p>Created directory /workspace/widget\dist.</p><p>Build Widget / 0</p><p>Working directory: </p><pre></pre><p>Environment: </p><pre class="console-annotation">&gt; Create directory 'dist'.</pre><pre class="console-annotation">= Created directory</pre></details>
-<details open><summary>Compile application — Passed (Duration: 00:00:00.198)</summary><p>Build Widget / 1</p><p>Working directory: /workspace/widget</p><pre>python -m compileall src</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -m compileall src</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">Listing 'src'...
+<section id="flow-static-report"><h2>Build Widget</h2><p>Run ID: website-demo</p><p>Result: Failed</p><p>Working directory: .</p><details id="flow-inputs"><summary>Variables</summary><h3>Flow variables: Build Widget</h3><p>build.flowbook — Run start</p><table><thead><tr><th>Name</th><th>Flowbook value</th><th>Expanded starting value</th><th>Source</th></tr></thead><tbody><tr><td>ConfigVersion</td><td>pending</td><td>pending</td><td>Flowbook</td></tr><tr><td>ExpectedConfigVersion</td><td>3</td><td>3</td><td>Flowbook</td></tr><tr><td>RunId</td><td>Not declared</td><td>website-demo</td><td>CLI override</td></tr></tbody></table><h3>Machine settings</h3><p>[external]/settings.local.yml</p><table><thead><tr><th>Key</th><th>Specified value</th><th>Resolved value</th></tr></thead><tbody></tbody></table></details><details open><summary>Prepare workspace — Passed (Duration: 00:00:00.002)</summary><p>Created directory /workspace/widget\dist.</p><p>Build Widget / 0</p><p>Working directory: </p><pre></pre><p>Environment: </p><pre class="console-annotation">&gt; Create directory 'dist'.</pre><pre class="console-annotation">= Created directory</pre></details>
+<details open><summary>Compile application — Passed (Duration: 00:00:00.216)</summary><p>Build Widget / 1</p><p>Working directory: /workspace/widget</p><pre>python -m compileall src</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -m compileall src</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">Listing 'src'...
 Compiling 'src\\widget.py'...
 </pre><pre class="console-annotation">= exit code 0</pre></details>
-<details open><summary>Run smoke check — Passed (Duration: 00:00:00.112)</summary><p>Build Widget / 2</p><p>Working directory: /workspace/widget</p><pre>python -c &quot;from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)&quot;</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -c &quot;from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)&quot;</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">2
+<details open><summary>Run smoke check — Passed (Duration: 00:00:00.129)</summary><p>Build Widget / 2</p><p>Working directory: /workspace/widget</p><pre>python -c &quot;from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)&quot;</pre><p>Environment: </p><pre class="console-annotation">&gt; $ python -c &quot;from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)&quot;</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">2
 </pre><pre class="console-annotation">= exit code 0</pre></details>
-<details open><summary>Run unit tests — Failed (Duration: 00:00:00.270)</summary><p>Command exited with code 1.</p><p>Build Widget / 3</p><p>Working directory: /workspace/widget</p><pre>python -m unittest discover -s tests -v</pre><p>Environment: EXPECTED_CONFIG_VERSION (task)<br></p><pre class="console-annotation">&gt; $ python -m unittest discover -s tests -v</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL
+<details open><summary>Run unit tests — Failed (Duration: 00:00:00.279)</summary><p>Command exited with code 1.</p><p>Build Widget / 3</p><p>Working directory: /workspace/widget</p><pre>python -m unittest discover -s tests -v</pre><p>Environment: EXPECTED_CONFIG_VERSION (task)<br></p><pre class="console-annotation">&gt; $ python -m unittest discover -s tests -v</pre><pre class="console-annotation">&gt; in /workspace/widget</pre><pre class="console-output">test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL
 test_greeting (test_widget.WidgetTests.test_greeting) ... ok
 
 ======================================================================
@@ -694,14 +720,14 @@ Traceback (most recent call last):
 AssertionError: 2 != 3 : Config version must match the release schema
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.001s
+Ran 2 tests in 0.002s
 
 FAILED (failures=1)
 </pre><pre class="console-annotation console-failed">= exit code 1 (expected 0)</pre></details>
 </section>
 </main>
 
-<script id="flow-run-data" type="application/json">{"schemaVersion":1,"workflowName":"Build Widget","workflowId":"build","runId":"website-demo","ciProvider":"","ciBuildUrl":"","durationMs":585,"tasks":[{"taskName":"Prepare workspace","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":3,"onFailure":"Stop","failureMessage":"Created directory /workspace/widget\\dist.","taskId":"prepare","taskPath":"0","status":"Passed","timedOut":false,"executionId":1,"parentExecutionId":0,"iterations":[],"command":"","description":"Create directory 'dist'.","workingDirectory":"","consoleHeader":[{"label":"","value":"Create directory 'dist'."}],"consoleFooter":"Created directory","output":"","environment":[],"startedAt":"2026-12-19 00:24:13","finishedAt":"2026-12-19 00:24:13","durationMs":3,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":0},{"taskName":"Compile application","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"","taskId":"compile","taskPath":"1","status":"Passed","timedOut":false,"executionId":3,"parentExecutionId":0,"iterations":[],"command":"python -m compileall src","description":"Shell command: 'python -m compileall src'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -m compileall src"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"Listing 'src'...\r\nCompiling 'src\\\\widget.py'...\r\n","environment":[],"startedAt":"2026-12-19 00:24:13","finishedAt":"2026-12-19 00:24:13","durationMs":198,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":3,"expectedExitCode":0,"exitCode":0},{"taskName":"Run smoke check","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"","taskId":"smoke","taskPath":"2","status":"Passed","timedOut":false,"executionId":5,"parentExecutionId":0,"iterations":[],"command":"python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\"","description":"Shell command: 'python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\"'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\""},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"2\r\n","environment":[],"startedAt":"2026-12-19 00:24:13","finishedAt":"2026-12-19 00:24:13","durationMs":112,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":202,"expectedExitCode":0,"exitCode":0},{"taskName":"Run unit tests","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"Command exited with code 1.","taskId":"unit-tests","taskPath":"3","status":"Failed","timedOut":false,"executionId":7,"parentExecutionId":0,"iterations":[],"command":"python -m unittest discover -s tests -v","description":"Shell command: 'python -m unittest discover -s tests -v'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -m unittest discover -s tests -v"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 1 (expected 0)","output":"test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL\r\ntest_greeting (test_widget.WidgetTests.test_greeting) ... ok\r\n\r\n======================================================================\r\nFAIL: test_config_version (test_widget.WidgetTests.test_config_version)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"/workspace/widget\\tests\\test_widget.py\", line 13, in test_config_version\r\n    self.assertEqual(CONFIG_VERSION, expected, \"Config version must match the release schema\")\r\nAssertionError: 2 != 3 : Config version must match the release schema\r\n\r\n----------------------------------------------------------------------\r\nRan 2 tests in 0.001s\r\n\r\nFAILED (failures=1)\r\n","environment":[{"name":"EXPECTED_CONFIG_VERSION","source":"task","unset":false}],"startedAt":"2026-12-19 00:24:13","finishedAt":"2026-12-19 00:24:13","durationMs":270,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":315,"expectedExitCode":0,"exitCode":1}],"workflowFile":"build.flowbook","inputs":{"flows":[{"workflowFile":"build.flowbook","workflowId":"build","workflowName":"Build Widget","capturedAt":"Run start","executionId":0,"values":[{"name":"ConfigVersion","group":"Build","source":"Flowbook","state":"available","sensitive":false,"specified":"pending","expanded":"pending"},{"name":"ExpectedConfigVersion","group":"Build","source":"Flowbook","state":"available","sensitive":false,"specified":"3","expanded":"3"},{"name":"RunId","group":"Run inputs","source":"CLI override","state":"available","sensitive":false,"specified":null,"expanded":"website-demo"}]}],"settings":{"file":"[external]/settings.local.yml","source":"project local settings","values":[]}},"errorsOnly":false,"ignoredFailureCount":0,"overriddenFailureCount":0,"failOnIgnoredFailures":false,"failRunOnTaskFailureCount":0,"runStatus":"Failed","runFailure":{"executionId":7,"workflowFile":"build.flowbook","workflowId":"build","taskPath":"3","message":"Command exited with code 1."},"artifacts":[],"junitArtifacts":[],"testResults":[],"testResultErrors":[],"context":[{"label":"Run ID","value":"website-demo","code":true},{"label":"Run status","value":"Failed","code":false},{"label":"Run mode","value":"Run Flow","code":false},{"label":"Workflow","value":"Build Widget","code":false},{"label":"Working directory","value":".","code":true},{"label":"Variables","value":"3","code":false},{"label":"Started","value":"2026-12-19 00:24:13","code":false},{"label":"Finished","value":"2026-12-19 00:24:13","code":false}]}</script>
+<script id="flow-run-data" type="application/json">{"schemaVersion":1,"workflowName":"Build Widget","workflowId":"build","runId":"website-demo","ciProvider":"","ciBuildUrl":"","durationMs":627,"tasks":[{"taskName":"Prepare workspace","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":3,"onFailure":"Stop","failureMessage":"Created directory /workspace/widget\\dist.","taskId":"prepare","taskPath":"0","status":"Passed","timedOut":false,"executionId":1,"parentExecutionId":0,"iterations":[],"command":"","description":"Create directory 'dist'.","workingDirectory":"","consoleHeader":[{"label":"","value":"Create directory 'dist'."}],"consoleFooter":"Created directory","output":"","environment":[],"startedAt":"2026-12-23 23:33:56","finishedAt":"2026-12-23 23:33:56","durationMs":2,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":0},{"taskName":"Compile application","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"","taskId":"compile","taskPath":"1","status":"Passed","timedOut":false,"executionId":3,"parentExecutionId":0,"iterations":[],"command":"python -m compileall src","description":"Shell command: 'python -m compileall src'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -m compileall src"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"Listing 'src'...\r\nCompiling 'src\\\\widget.py'...\r\n","environment":[],"startedAt":"2026-12-23 23:33:56","finishedAt":"2026-12-23 23:33:56","durationMs":216,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":2,"expectedExitCode":0,"exitCode":0},{"taskName":"Run smoke check","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"","taskId":"smoke","taskPath":"2","status":"Passed","timedOut":false,"executionId":5,"parentExecutionId":0,"iterations":[],"command":"python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\"","description":"Shell command: 'python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\"'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -c \"from src.widget import CONFIG_VERSION, greet; assert greet('Ada') == 'Hello, Ada!'; print(CONFIG_VERSION)\""},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 0","output":"2\r\n","environment":[],"startedAt":"2026-12-23 23:33:56","finishedAt":"2026-12-23 23:33:56","durationMs":129,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":218,"expectedExitCode":0,"exitCode":0},{"taskName":"Run unit tests","workflowName":"Build Widget","workflowFile":"build.flowbook","workflowId":"build","taskTypeId":2,"onFailure":"Stop","failureMessage":"Command exited with code 1.","taskId":"unit-tests","taskPath":"3","status":"Failed","timedOut":false,"executionId":7,"parentExecutionId":0,"iterations":[],"command":"python -m unittest discover -s tests -v","description":"Shell command: 'python -m unittest discover -s tests -v'.","workingDirectory":"/workspace/widget","consoleHeader":[{"label":"$","value":"python -m unittest discover -s tests -v"},{"label":"in","value":"/workspace/widget"}],"consoleFooter":"exit code 1 (expected 0)","output":"test_config_version (test_widget.WidgetTests.test_config_version) ... FAIL\r\ntest_greeting (test_widget.WidgetTests.test_greeting) ... ok\r\n\r\n======================================================================\r\nFAIL: test_config_version (test_widget.WidgetTests.test_config_version)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"/workspace/widget\\tests\\test_widget.py\", line 13, in test_config_version\r\n    self.assertEqual(CONFIG_VERSION, expected, \"Config version must match the release schema\")\r\nAssertionError: 2 != 3 : Config version must match the release schema\r\n\r\n----------------------------------------------------------------------\r\nRan 2 tests in 0.002s\r\n\r\nFAILED (failures=1)\r\n","environment":[{"name":"EXPECTED_CONFIG_VERSION","source":"task","unset":false}],"startedAt":"2026-12-23 23:33:56","finishedAt":"2026-12-23 23:33:57","durationMs":279,"workflowCall":false,"parentIndex":-1,"loop":false,"startedOffsetMs":348,"expectedExitCode":0,"exitCode":1}],"workflowFile":"build.flowbook","inputs":{"flows":[{"workflowFile":"build.flowbook","workflowId":"build","workflowName":"Build Widget","capturedAt":"Run start","executionId":0,"values":[{"name":"ConfigVersion","group":"Build","source":"Flowbook","state":"available","sensitive":false,"specified":"pending","expanded":"pending"},{"name":"ExpectedConfigVersion","group":"Build","source":"Flowbook","state":"available","sensitive":false,"specified":"3","expanded":"3"},{"name":"RunId","group":"Run inputs","source":"CLI override","state":"available","sensitive":false,"specified":null,"expanded":"website-demo"}]}],"settings":{"file":"[external]/settings.local.yml","source":"project local settings","values":[]}},"errorsOnly":false,"ignoredFailureCount":0,"overriddenFailureCount":0,"failOnIgnoredFailures":false,"failRunOnTaskFailureCount":0,"runStatus":"Failed","runFailure":{"executionId":7,"workflowFile":"build.flowbook","workflowId":"build","taskPath":"3","message":"Command exited with code 1."},"artifacts":[],"junitArtifacts":[],"testResults":[],"testResultErrors":[],"context":[{"label":"Run ID","value":"website-demo","code":true},{"label":"Run status","value":"Failed","code":false},{"label":"Run mode","value":"Run Flow","code":false},{"label":"Workflow","value":"Build Widget","code":false},{"label":"Working directory","value":".","code":true},{"label":"Variables","value":"3","code":false},{"label":"Started","value":"2026-12-23 23:33:56","code":false},{"label":"Finished","value":"2026-12-23 23:33:57","code":false}]}</script>
 <script>
 /* Single-file report UI. All run-provided text is inserted as text, never HTML. */
 (() => {
@@ -1199,6 +1225,245 @@ FAILED (failures=1)
         $('failure-strip').hidden = (!runWarnings.length && !errorMessage) || (finalStatus === 'failed' && !!first);
         $('failure-title').textContent = errorMessage ? 'Run error' : `${runWarnings.length} warning${runWarnings.length === 1 ? '' : 's'} recorded`;
         $('failure-description').textContent = errorMessage || 'The run passed, but ignored or overridden task failures remain available for inspection.';
+    }
+    let signalTrackState = null;
+    function renderSignalTrack() {
+        const host = $('signal-track');
+        if (!host) return;
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const svgEl = (tag, attrs = {}) => {
+            const node = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+            return node;
+        };
+        const sourceItems = roots.length >= 2 ? roots
+            : (roots.length === 1 && children.get(roots[0].id).length >= 2 ? children.get(roots[0].id) : roots);
+        const itemAspect = node => {
+            if (!node) return 'off';
+            if (node.issueCategory === 'failure' || (node.status === 'failed' && node.issueCategory !== 'warning' && node.issueCategory !== 'muted' && !node.overridden)) return 'red';
+            if (node.issueCategory === 'warning' || node.status === 'ignored' || node.status === 'cancelled' || node.overridden) return 'amber';
+            if (node.hasFailure && node.status !== 'passed') return 'red';
+            if (node.hasFailure && node.status === 'passed') return 'amber';
+            if (node.status === 'passed') return 'green';
+            return 'off';
+        };
+        const aspectRank = {red: 3, amber: 2, green: 1, off: 0};
+        const blocks = [];
+        if (!sourceItems.length) {
+            const count = 4;
+            for (let i = 0; i < count; i++) {
+                const aspect = finalStatus === 'failed' ? (i === 0 ? 'red' : 'off')
+                    : finalStatus === 'cancelled' ? (i === 0 ? 'amber' : 'off')
+                    : finalStatus === 'passed' ? 'green' : 'off';
+                blocks.push({label: `B${i + 1}`, aspect, target: null, tooltip: `B${i + 1} · ${finalText}`});
+            }
+        } else if (sourceItems.length === 1) {
+            const only = sourceItems[0], aspect = itemAspect(only);
+            for (let i = 0; i < 3; i++) {
+                blocks.push({label: `B${i + 1}`, aspect, target: only, tooltip: `B${i + 1} · ${only.name} (${only.status}, ${fmt(only.duration)})`});
+            }
+        } else {
+            const count = sourceItems.length <= 8 ? sourceItems.length : 6;
+            for (let i = 0; i < count; i++) {
+                const start = Math.floor((i * sourceItems.length) / count);
+                const end = Math.floor(((i + 1) * sourceItems.length) / count);
+                const group = sourceItems.slice(start, Math.max(start + 1, end));
+                let bestAspect = 'off';
+                for (const item of group) {
+                    const a = itemAspect(item);
+                    if (aspectRank[a] > aspectRank[bestAspect]) bestAspect = a;
+                }
+                const target = group.find(item => itemAspect(item) === 'red')
+                    || group.find(item => itemAspect(item) === 'amber')
+                    || group[0];
+                const duration = group.reduce((sum, item) => sum + item.duration, 0);
+                const summary = group.length === 1
+                    ? `${group[0].name} (${group[0].status}, ${fmt(group[0].duration)})`
+                    : `${group.length} steps (${group[0].name} … ${group.at(-1).name}, ${fmt(duration)})`;
+                blocks.push({label: `B${i + 1}`, aspect: bestAspect, target, tooltip: `B${i + 1} · ${summary}`});
+            }
+        }
+        const haltedRun = finalStatus === 'failed' || finalStatus === 'cancelled';
+        const haltIdx = haltedRun
+            ? Math.max(0, blocks.findIndex(b => b.aspect === (finalStatus === 'failed' ? 'red' : 'amber')))
+            : -1;
+        const aspectColor = a => a === 'green' ? 'var(--sig-green)' : a === 'amber' ? 'var(--sig-amber)' : a === 'red' ? 'var(--sig-red)' : 'var(--sig-off)';
+        const reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (signalTrackState?.rafId) cancelAnimationFrame(signalTrackState.rafId);
+        if (signalTrackState?.observer) signalTrackState.observer.disconnect();
+        host.hidden = false;
+        const H = 26, railY = H - 6.5, postBaseY = railY - 3, headY = railY - 10.6;
+        const leadLen = 11.5, carLen = 9.0, spacing = 11.4, noseOff = 5.75, tailOff = 2 * spacing + carLen * 0.5;
+        let currentWidth = 0, dynamicLayer = null;
+        let animProgress = reducedMotion ? 1 : 0, settled = reducedMotion;
+        const stateObj = {rafId: 0, observer: null};
+        signalTrackState = stateObj;
+
+        function buildStatic(width) {
+            currentWidth = width;
+            host.replaceChildren();
+            const svg = svgEl('svg', {class: 'signal-track-svg', viewBox: `0 0 ${width} ${H}`, width, height: H, role: 'group', 'aria-label': `Run signal blocks (${blocks.length} blocks)`});
+            const staticLayer = svgEl('g', {class: 'signal-static'});
+            dynamicLayer = svgEl('g', {class: 'signal-dynamic'});
+            const hitLayer = svgEl('g', {class: 'signal-hits'});
+            const left = 14, right = width - 14, totalW = Math.max(64, right - left), blockW = totalW / blocks.length;
+            for (let x = left + 4; x < right - 3; x += 10) {
+                staticLayer.append(svgEl('line', {class: 'signal-sleeper', x1: x.toFixed(1), y1: (railY - 1.7).toFixed(1), x2: x.toFixed(1), y2: (railY + 1.7).toFixed(1)}));
+            }
+            for (let i = 0; i < blocks.length; i++) {
+                const bx0 = left + i * blockW;
+                staticLayer.append(svgEl('line', {class: 'signal-joint', x1: bx0.toFixed(1), y1: (railY - 2.8).toFixed(1), x2: bx0.toFixed(1), y2: (railY + 2.8).toFixed(1)}));
+                if (blockW >= 34) {
+                    const lbl = svgEl('text', {class: 'signal-block-label', x: (bx0 + 8.5).toFixed(1), y: (headY + 3).toFixed(1)});
+                    lbl.textContent = blocks[i].label;
+                    staticLayer.append(lbl);
+                }
+                const hit = svgEl('rect', {class: 'signal-block-hit', x: bx0.toFixed(1), y: 0, width: blockW.toFixed(1), height: H});
+                const title = svgEl('title');
+                title.textContent = blocks[i].tooltip;
+                hit.append(title);
+                if (blocks[i].target) {
+                    hit.setAttribute('tabindex', '0');
+                    hit.setAttribute('role', 'button');
+                    hit.setAttribute('aria-label', blocks[i].tooltip);
+                    const openTarget = () => select(blocks[i].target.id, true);
+                    hit.addEventListener('click', openTarget);
+                    hit.addEventListener('keydown', event => {
+                        if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); openTarget();}
+                    });
+                } else {
+                    hit.style.cursor = 'default';
+                }
+                hitLayer.append(hit);
+            }
+            staticLayer.append(svgEl('line', {class: 'signal-joint', x1: right.toFixed(1), y1: (railY - 2.8).toFixed(1), x2: right.toFixed(1), y2: (railY + 2.8).toFixed(1)}));
+            svg.append(staticLayer, dynamicLayer, hitLayer);
+            host.append(svg);
+        }
+
+        function drawFrame(u, isSettled) {
+            if (!dynamicLayer || currentWidth <= 0) return;
+            dynamicLayer.replaceChildren();
+            const left = 14, right = currentWidth - 14, totalW = Math.max(64, right - left), blockW = totalW / blocks.length;
+            const travelW = totalW + tailOff + 12;
+            const haltHeadX = haltIdx >= 0 ? Math.max(left + 12, Math.min(right - 10, left + (haltIdx + 0.56) * blockW)) : left;
+            const eased = haltedRun ? (1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3)) : Math.min(1, Math.max(0, u));
+            const headX = haltedRun
+                ? (left - 4) + eased * (haltHeadX - (left - 4))
+                : (left - 4) + eased * travelW;
+            const noseX = headX + noseOff, tailX = headX - tailOff;
+            const showConsist = !isSettled || haltedRun;
+            const occupied = blocks.map((_, i) => {
+                const bx0 = left + i * blockW, bx1 = bx0 + blockW;
+                return showConsist && noseX >= bx0 && tailX <= bx1;
+            });
+            const lastOccupied = occupied.lastIndexOf(true);
+            const routeAhead = !isSettled && lastOccupied >= 0 && lastOccupied + 1 < blocks.length ? lastOccupied + 1 : (!isSettled && lastOccupied < 0 ? 0 : -1);
+
+            for (let i = 0; i < blocks.length; i++) {
+                const bx0 = left + i * blockW, bx1 = bx0 + blockW, x0 = bx0 + 2.6, x1 = bx1 - 2.6;
+                let railClass = 'signal-rail-base', glowColor = '';
+                if (!isSettled && occupied[i]) {
+                    if (haltedRun && i === haltIdx && u > 0.72) {
+                        railClass = finalStatus === 'failed' ? 'signal-rail-red' : 'signal-rail-amber';
+                        glowColor = aspectColor(finalStatus === 'failed' ? 'red' : 'amber');
+                    } else {
+                        railClass = 'signal-rail-active';
+                        glowColor = 'var(--accent)';
+                    }
+                } else if (!isSettled && i === routeAhead && !(haltedRun && i > haltIdx)) {
+                    railClass = 'signal-rail-green';
+                    const cx = (x0 + x1) * 0.5, cy = railY - 4.2;
+                    dynamicLayer.append(svgEl('path', {class: 'signal-chevron', d: `M${(cx - 1.8).toFixed(1)} ${(cy - 1.7).toFixed(1)}L${(cx + 0.6).toFixed(1)} ${cy.toFixed(1)}L${(cx - 1.8).toFixed(1)} ${(cy + 1.7).toFixed(1)}`}));
+                } else if (isSettled) {
+                    const a = blocks[i].aspect;
+                    if (a === 'red') {railClass = 'signal-rail-red'; glowColor = 'var(--sig-red)';}
+                    else if (a === 'amber') {railClass = 'signal-rail-amber'; glowColor = i === haltIdx ? 'var(--sig-amber)' : '';}
+                    else if (a === 'green') {railClass = 'signal-rail-green';}
+                } else if (tailX > bx1) {
+                    const a = blocks[i].aspect;
+                    if (a === 'green') railClass = 'signal-rail-green';
+                    else if (a === 'amber') railClass = 'signal-rail-amber';
+                    else if (a === 'red') railClass = 'signal-rail-red';
+                }
+                if (glowColor) {
+                    dynamicLayer.append(svgEl('line', {class: 'signal-rail-glow', x1: x0.toFixed(1), y1: railY.toFixed(1), x2: x1.toFixed(1), y2: railY.toFixed(1), stroke: glowColor}));
+                }
+                dynamicLayer.append(svgEl('line', {class: railClass, x1: x0.toFixed(1), y1: railY.toFixed(1), x2: x1.toFixed(1), y2: railY.toFixed(1)}));
+
+                let aspect = blocks[i].aspect;
+                if (!isSettled) {
+                    if (occupied[i]) aspect = 'red';
+                    else if (i + 1 < blocks.length && occupied[i + 1]) aspect = 'amber';
+                    else if (haltedRun && i > haltIdx) aspect = 'off';
+                    else if (tailX > bx1) aspect = blocks[i].aspect;
+                    else aspect = 'green';
+                }
+                const lamp = aspectColor(aspect);
+                dynamicLayer.append(svgEl('line', {class: 'signal-post', x1: bx0.toFixed(1), y1: postBaseY.toFixed(1), x2: bx0.toFixed(1), y2: (headY + 2.3).toFixed(1)}));
+                if (aspect !== 'off') {
+                    dynamicLayer.append(svgEl('circle', {class: 'signal-lamp-halo', cx: bx0.toFixed(1), cy: headY.toFixed(1), r: 3.9, fill: lamp}));
+                }
+                dynamicLayer.append(svgEl('circle', {class: 'signal-lamp-bezel', cx: bx0.toFixed(1), cy: headY.toFixed(1), r: 2.5}));
+                dynamicLayer.append(svgEl('circle', {cx: bx0.toFixed(1), cy: headY.toFixed(1), r: 1.65, fill: lamp, opacity: aspect === 'off' ? '0.45' : '1'}));
+                if (aspect !== 'off') {
+                    dynamicLayer.append(svgEl('circle', {class: 'signal-lamp-spec', cx: (bx0 - 0.45).toFixed(1), cy: (headY - 0.45).toFixed(1), r: 0.52}));
+                }
+            }
+
+            if (showConsist) {
+                const bodyColor = isSettled && haltedRun
+                    ? aspectColor(finalStatus === 'failed' ? 'red' : 'amber')
+                    : (haltedRun && u > 0.78 ? aspectColor(finalStatus === 'failed' ? 'red' : 'amber') : 'var(--accent)');
+                const carXs = [headX, headX - spacing, headX - 2 * spacing];
+                const visible = carXs.map(x => x >= left - 4 && x <= right + 4);
+                for (let i = 0; i < 2; i++) {
+                    if (visible[i] && visible[i + 1]) {
+                        dynamicLayer.append(svgEl('line', {class: 'signal-consist-coupler', x1: carXs[i].toFixed(1), y1: railY.toFixed(1), x2: carXs[i + 1].toFixed(1), y2: railY.toFixed(1), stroke: bodyColor}));
+                    }
+                }
+                for (let i = 2; i >= 0; i--) {
+                    if (!visible[i]) continue;
+                    const isLead = i === 0, len = isLead ? leadLen : carLen, h = isLead ? 4.6 : 4.0;
+                    const x = carXs[i] - len * 0.5, y = railY - h * 0.5;
+                    dynamicLayer.append(svgEl('rect', {class: 'signal-consist-halo', x: (x - 1.4).toFixed(1), y: (y - 1.1).toFixed(1), width: (len + 2.8).toFixed(1), height: (h + 2.2).toFixed(1), rx: (h * 0.5 + 1.1).toFixed(1), fill: bodyColor}));
+                    dynamicLayer.append(svgEl('rect', {class: 'signal-consist-car', x: x.toFixed(1), y: y.toFixed(1), width: len.toFixed(1), height: h.toFixed(1), rx: (h * 0.5).toFixed(1), fill: bodyColor}));
+                    if (isLead) {
+                        dynamicLayer.append(svgEl('circle', {class: 'signal-consist-headlight', cx: (carXs[i] + len * 0.5 - 2.1).toFixed(1), cy: railY.toFixed(1), r: 0.95}));
+                    }
+                }
+            }
+        }
+
+        const measureAndBuild = () => {
+            const w = Math.max(240, Math.round(host.clientWidth || host.parentElement?.clientWidth || 960));
+            if (w !== currentWidth) {
+                buildStatic(w);
+                drawFrame(animProgress, settled);
+            }
+        };
+        measureAndBuild();
+        if (typeof ResizeObserver === 'function') {
+            stateObj.observer = new ResizeObserver(() => measureAndBuild());
+            stateObj.observer.observe(host);
+        }
+        if (!reducedMotion) {
+            const durationMs = haltedRun ? 1900 : 2700;
+            let startTime = 0;
+            const step = timestamp => {
+                if (!startTime) startTime = timestamp;
+                animProgress = Math.min(1, (timestamp - startTime) / durationMs);
+                if (animProgress >= 1) {
+                    settled = true;
+                    stateObj.rafId = 0;
+                    drawFrame(1, true);
+                    return;
+                }
+                drawFrame(animProgress, false);
+                stateObj.rafId = requestAnimationFrame(step);
+            };
+            stateObj.rafId = requestAnimationFrame(step);
+        }
     }
     function renderTree(scrollSelected = false) {
         const tree = $('tree'); tree.replaceChildren();
@@ -2542,9 +2807,25 @@ FAILED (failures=1)
             if (scopeSection) scopeRefreshers.push(() => {limit = 100; return draw();});
         }
         const flows = el('section', 'input-section'); flows.append(el('h3', '', 'Flow variables'));
-        if (!run.inputs.flows?.length) flows.append(el('p', 'empty', 'No Flow input snapshot was recorded.'));
+        const rawFlows = run.inputs.flows || [];
+        if (!rawFlows.length) flows.append(el('p', 'empty', 'No Flow input snapshot was recorded.'));
+        const scopeSignature = scope => JSON.stringify(
+            (scope.values || []).map(v => [v.name, v.state || '', !!v.sensitive, v.sensitive || v.state === 'redacted' ? null : (v.expanded ?? null)])
+        );
+        const rootScope = rawFlows[0] || null;
+        const rootSig = rootScope ? scopeSignature(rootScope) : null;
+        const distinctFlows = [];
+        const inheritedNames = [];
+        for (let i = 0; i < rawFlows.length; i++) {
+            const scope = rawFlows[i];
+            if (i > 0 && scope.workflowFile === rootScope.workflowFile && scopeSignature(scope) === rootSig) {
+                inheritedNames.push(scope.workflowName || scope.workflowId || 'Flow');
+            } else {
+                distinctFlows.push(scope);
+            }
+        }
         let globalStatus = null;
-        if ((run.inputs.flows || []).length > 1) {
+        if (distinctFlows.length > 1) {
             const globalBar = el('div', 'global-var-toolbar');
             const globalSearch = el('input', 'input-search'); globalSearch.type = 'search'; globalSearch.placeholder = 'Find across all Flow scopes…';
             globalSearch.setAttribute('aria-label', 'Find across all Flow scopes');
@@ -2558,12 +2839,17 @@ FAILED (failures=1)
             globalBar.append(globalSearch, globalStatus);
             flows.append(globalBar);
         }
-        for (const scope of run.inputs.flows || []) {
+        for (let i = 0; i < distinctFlows.length; i++) {
+            const scope = distinctFlows[i];
             const section = el('details', 'input-scope'); section.open = true;
             section.append(el('summary', '', `${scope.workflowName || scope.workflowId || 'Flow'} · ${scope.capturedAt || 'Capture time not recorded'}`));
             const body = el('div', 'input-scope-body'); body.append(el('p', 'small muted mono', scope.workflowFile || 'Unsaved Flowbook'));
             const call = byExecution.get(String(scope.executionId)); if (call) body.append(button('Open first call ↗', 'quiet', () => select(call.id)));
-            table(body, scope.values || [], `variables in ${scope.workflowName || scope.workflowId || 'Flow'}`, section); section.append(body); flows.append(section);
+            table(body, scope.values || [], `variables in ${scope.workflowName || scope.workflowId || 'Flow'}`, section);
+            if (i === 0 && inheritedNames.length) {
+                body.append(el('p', 'small muted', `Inherited unchanged by ${inheritedNames.length} nested ${inheritedNames.length === 1 ? 'Flow' : 'Flows'}: ${inheritedNames.join(', ')}.`));
+            }
+            section.append(body); flows.append(section);
         }
         panel.append(flows);
         if (run.inputs.settings) {
@@ -3132,6 +3418,7 @@ FAILED (failures=1)
     renderSummary();renderTree();renderFailures();renderTiming();renderContext();renderVariables();renderArtifacts();renderTests();
     $('detail').append(el('p', 'empty', 'Loading selected task details...'));
     $('report-app').hidden=false; $('theme').hidden=false;
+    renderSignalTrack();
     const fallback=$('flow-static-report');if(fallback)fallback.hidden=true;
     requestAnimationFrame(() => {requestAnimationFrame(() => {renderDetail();});});
 })();

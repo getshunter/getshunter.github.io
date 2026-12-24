@@ -1495,7 +1495,7 @@ shunt --version
 shunt --help
 shunt validate samples/basic.flowbook
 shunt run samples/cmake-starter/build.flowbook --var Configuration=Release
-shunt ci-setup github samples/cmake-starter/build.flowbook --runner-version 0.9.0.1491 --output .github/workflows/shunter.yml
+shunt ci-setup github samples/cmake-starter/build.flowbook --runner-version 0.9.0.1510 --output .github/workflows/shunter.yml
 ```
 
 See [Quick start](quick-start.md) for the first desktop and headless run.
@@ -1747,7 +1747,7 @@ Source: https://getshunter.github.io/docs/reports/
 
 Every Shunter run — local or in CI — produces a single, self-contained HTML report with no server, account, or SaaS dashboard required. Open it straight from a GitHub Actions job summary, attach it to a bug report, or inspect it offline in any browser.
 
-**[Open the live interactive example report](https://getshunter.github.io/examples/build-report.html)** to explore a real failed build with its task tree, console output, timing chart, variables, and host context.
+**[Open the live TinyXML2 C++/CMake report](https://getshunter.github.io/examples/tinyxml2-report.html)** (27 tasks across 7 nested Flows, JUnit test results, artifacts, and failures) or the shorter **[Build Widget example](https://getshunter.github.io/examples/build-report.html)** to explore a real failed build with its task tree, console output, timing chart, variables, and host context.
 
 ## Why a self-contained HTML report
 
