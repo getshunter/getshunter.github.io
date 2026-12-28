@@ -215,6 +215,12 @@ button.line-number:hover{color:var(--console-text);text-decoration:underline}
 .failure-card-head .pill{flex-shrink:0}
 .failure-card pre{margin:12px 0 0;padding:13px 15px;background:var(--console);color:#ffa7b3;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:5px}
 .failure-card .failure-excerpt{color:var(--console-text)}
+.failure-excerpt-box{margin-top:12px}
+.failure-excerpt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:6px}
+.failure-excerpt-mode{display:inline-flex;gap:4px}
+.failure-excerpt-mode .btn{font-size:11px;padding:3px 9px}
+.failure-excerpt-output{max-height:280px;overflow:auto;padding:8px 0;background:var(--console);color:var(--console-text);border-radius:5px}
+.failure-excerpt-output .log-line{padding:0 14px 0 0}
 .failure-card .path{color:var(--muted);font-size:12px;margin-bottom:6px}
 .failure-card .card-bottom{padding:10px 20px;background:var(--soft);font-size:12px;border-top:1px solid var(--line)}
 .timing-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:24px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
@@ -1404,7 +1410,7 @@ Linting...
         : window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = initialTheme;
     const state = {selected: null, outlineFilter: run.errorsOnly ? 'failure' : 'all', issuesFilter: 'all', query: '', consoleQuery: '', wrap: true, errorsOnly: false, prettyJson: true,
-        collapsed: new Set(), expandedGroups: new Map(), outputMatches: new Map(), loopViews: new Map(), rowLimit: 200,
+        collapsed: new Set(), expandedGroups: new Map(), outputMatches: new Map(), loopViews: new Map(), failureExcerptMode: new Map(), rowLimit: 200,
         testFilter: 'all', testSource: 'all', testSort: 'status', testView: 'grouped', testQuery: ''};
     const nodes = [], byId = new Map(), children = new Map(), byExecution = new Map();
     const context = new Map((run.context || []).map(entry => [entry.label, entry.value]));
@@ -1630,11 +1636,18 @@ Linting...
         return String(raw.output || '');
     }
     function classify(line) {
-        if (/(?:^|[\s:])(?:error|failed|traceback|assertionerror|segmentation fault|exit code)\b|fatal error|CMake Error|\bMSB\d+\b|\bLNK\d+\b|\bC\d{4}\b|scons: \*\*\*|npm ERR!/i.test(line)) return 'error';
+        if (/(?:^|[\s:(*\[])(?:error|failed|traceback|assertionerror|segmentation fault|exit code)\b|\*\*\*(?:failed|timeout|exception|not run)\b|fatal error|CMake Error|\bMSB\d+\b|\bLNK\d+\b|\bC\d{4}\b|scons: \*\*\*|npm ERR!/i.test(line)) return 'error';
         if (/\b(warning|warn)\b/i.test(line)) return 'warning';
         if (/\b(passed|success|completed|ok)\b/i.test(line)) return 'good';
         if (!line.trim() || /^\s*(?:\.+|[-=]{3,})\s*$/.test(line)) return 'dim';
         return '';
+    }
+    function errorContextIndices(errors, lineCount, radius = 2) {
+        const set = new Set();
+        for (const errIndex of errors) {
+            for (let k = Math.max(0, errIndex - radius); k <= Math.min(lineCount - 1, errIndex + radius); k++) set.add(k);
+        }
+        return [...set].sort((a, b) => a - b);
     }
     function outputInfo(node) {
         if (outputCache.has(node.raw)) return outputCache.get(node.raw);
@@ -1680,7 +1693,7 @@ Linting...
         for (const group of activeGroups) {group.end = Math.max(group.start, lines.length - 1); group.containsError = errors.some(line => line >= group.start); groups.push(group);}
         groups.sort((left, right) => left.start - right.start || right.end - left.end);
         const finalLinkerSummary = errors.find(index => /\bLNK1120\b/.test(lines[index]));
-        const info = {lines, errors, warnings, groups, excerpt, focus: finalLinkerSummary ?? errors[0] ?? Math.max(0, lines.length - 12)};
+        const info = {lines, errors, warnings, tail, groups, excerpt, focus: finalLinkerSummary ?? errors[0] ?? Math.max(0, lines.length - 12)};
         outputCache.set(node.raw, info);
         return info;
     }
@@ -2923,12 +2936,7 @@ Linting...
             searchCount.textContent = `${currentMatch + 1} of ${searchMatches.length}`; jump(searchMatches[currentMatch]);
         }
         const more = el('div', 'output-more row'), progress = el('span', 'small muted');
-        const errorContextLines = new Set();
-        if (state.errorsOnly && counts.errors.length) {
-            for (const errIndex of counts.errors) {
-                for (let k = Math.max(0, errIndex - 2); k <= Math.min(lines.length - 1, errIndex + 2); k++) errorContextLines.add(k);
-            }
-        }
+        const errorContextList = state.errorsOnly && counts.errors.length ? errorContextIndices(counts.errors, lines.length) : [];
         function selectLine(index) {
             const targetLine = index + 1;
             if (state.line === targetLine) {
@@ -2968,7 +2976,7 @@ Linting...
             const style = {colour:'',bold:false};
             const query = state.consoleQuery.trim().toLowerCase();
             if (state.errorsOnly && !usingPretty && counts.errors.length) {
-                const indices = [...errorContextLines].sort((a, b) => a - b);
+                const indices = errorContextList;
                 let prev = -1;
                 for (const index of indices) {
                     if (prev >= 0 && index > prev + 1) {
@@ -3038,6 +3046,109 @@ Linting...
         }
         host.append(wrap);
     }
+    function renderFailureExcerpt(host, node, info) {
+        const hasErrors = info.errors.length > 0;
+        const saved = state.failureExcerptMode.get(node.id);
+        const mode = saved
+            ? {errors: hasErrors && !!saved.errors, tail: !!saved.tail}
+            : {errors: hasErrors, tail: !hasErrors};
+        if (!mode.errors && !mode.tail) mode.tail = true;
+        const box = el('div', 'failure-excerpt-box');
+        const bar = el('div', 'failure-excerpt-bar');
+        const label = el('span', 'small muted failure-excerpt-label', '');
+        bar.append(label);
+        let errorsBtn = null, tailBtn = null;
+        if (hasErrors) {
+            const toggle = el('div', 'failure-excerpt-mode');
+            errorsBtn = button(`Errors (${info.errors.length})`, 'btn', () => {
+                if (mode.errors && !mode.tail) return;
+                mode.errors = !mode.errors;
+                state.failureExcerptMode.set(node.id, {...mode});
+                draw();
+            });
+            errorsBtn.title = 'Toggle error lines with surrounding context';
+            tailBtn = button('Tail', 'btn', () => {
+                if (mode.tail && !mode.errors) return;
+                mode.tail = !mode.tail;
+                state.failureExcerptMode.set(node.id, {...mode});
+                draw();
+            });
+            tailBtn.title = 'Toggle the last 12 non-empty lines of console output';
+            toggle.append(errorsBtn, tailBtn);
+            bar.append(toggle);
+        }
+        const output = el('div', 'failure-excerpt-output console-output wrap');
+        function appendExcerptLine(index, style) {
+            const value = info.lines[index].replace(/\r$/, '');
+            const kind = classify(value);
+            const line = el('div', `log-line${kind ? ` ${kind}-line` : ''}`);
+            line.dataset.line = String(index + 1);
+            const num = button(String(index + 1), 'line-number', () => {
+                select(node.id, true, index + 1);
+                document.querySelector('#detail .console-output .focus-line')?.scrollIntoView({block:'center'});
+            });
+            num.title = `Open line ${index + 1} in console`;
+            const content = el('span', 'line-text');
+            ansiLine(value || ' ', content, style);
+            line.append(num, content);
+            output.append(line);
+        }
+        function draw() {
+            output.replaceChildren();
+            if (errorsBtn) errorsBtn.setAttribute('aria-pressed', String(mode.errors));
+            if (tailBtn) tailBtn.setAttribute('aria-pressed', String(mode.tail));
+            const style = {colour:'',bold:false};
+            const tailSet = new Set(info.tail);
+            if (mode.errors && mode.tail) {
+                const combined = new Set([...errorContextIndices(info.errors, info.lines.length), ...info.tail]);
+                const indices = [...combined].sort((a, b) => a - b);
+                label.textContent = `Errors + tail (${indices.length} of ${info.lines.length} ${info.lines.length === 1 ? 'line' : 'lines'})`;
+                let prev = -1;
+                for (const index of indices) {
+                    if (prev >= 0 && index > prev + 1 && !(tailSet.has(prev) && tailSet.has(index))) {
+                        const hidden = index - prev - 1;
+                        output.append(el('div', 'log-omitted', `··· ${hidden.toLocaleString()} ${hidden === 1 ? 'line' : 'lines'} hidden ···`));
+                    } else if (prev < 0 && index > 0) {
+                        output.append(el('div', 'log-omitted', `··· ${index.toLocaleString()} earlier ${index === 1 ? 'line' : 'lines'} hidden ···`));
+                    }
+                    appendExcerptLine(index, style);
+                    prev = index;
+                }
+            } else if (mode.errors) {
+                const indices = errorContextIndices(info.errors, info.lines.length);
+                label.textContent = `Errors with context (${indices.length} of ${info.lines.length} ${info.lines.length === 1 ? 'line' : 'lines'})`;
+                let prev = -1;
+                for (const index of indices) {
+                    if (prev >= 0 && index > prev + 1) {
+                        const hidden = index - prev - 1;
+                        output.append(el('div', 'log-omitted', `··· ${hidden.toLocaleString()} ${hidden === 1 ? 'line' : 'lines'} hidden ···`));
+                    } else if (prev < 0 && index > 0) {
+                        output.append(el('div', 'log-omitted', `··· ${index.toLocaleString()} earlier ${index === 1 ? 'line' : 'lines'} hidden ···`));
+                    }
+                    appendExcerptLine(index, style);
+                    prev = index;
+                }
+                if (prev >= 0 && prev < info.lines.length - 1) {
+                    const trailing = info.lines.length - 1 - prev;
+                    output.append(el('div', 'log-omitted', `··· ${trailing.toLocaleString()} later ${trailing === 1 ? 'line' : 'lines'} hidden ···`));
+                }
+            } else {
+                const indices = info.tail;
+                if (indices.length && indices[0] > 0) {
+                    label.textContent = `Tail (last ${indices.length} non-empty of ${info.lines.length} lines)`;
+                    output.append(el('div', 'log-omitted', `··· ${indices[0].toLocaleString()} earlier ${indices[0] === 1 ? 'line' : 'lines'} hidden ···`));
+                } else {
+                    label.textContent = `Console output (${info.lines.length} ${info.lines.length === 1 ? 'line' : 'lines'})`;
+                }
+                for (const index of indices) {
+                    appendExcerptLine(index, style);
+                }
+            }
+        }
+        draw();
+        box.append(bar, output);
+        host.append(box);
+    }
     function renderFailures() {
         const panel = $('panel-failures'); panel.replaceChildren(); const intro = el('div', 'section-intro');
         const summaryParts = [];
@@ -3090,7 +3201,7 @@ Linting...
             body.append(heading, el('p', 'small muted', `${fmt(node.duration)}${node.raw.attempts?.length > 1 ? ` · ${node.raw.attempts.length} attempts` : ''}`), el('pre', '', summaryText));
             const info = outputInfo(node);
             const singleDuplicate = info.lines.length <= 1 && (info.lines[0] || '').trim() === summaryText.trim();
-            if (info.excerpt && !singleDuplicate) {body.append(el('pre', 'failure-excerpt', info.excerpt));}
+            if (info.excerpt && !singleDuplicate) {renderFailureExcerpt(body, node, info);}
             const footer = el('div', 'card-bottom row spread');
             const actions = el('div', 'row');
             actions.append(button('Open exact console ↗', 'btn', () => {
