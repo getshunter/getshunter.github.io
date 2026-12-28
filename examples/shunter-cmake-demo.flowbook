@@ -1,0 +1,62 @@
+variables:
+- group: Build
+  values:
+  - name: Configuration
+    value: Release
+  - name: Version
+    value: "1.4"
+
+flows:
+- id: CI
+  name: CI
+  description: Configure the native toolchain, build and test the project, and package the release archive.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: win-env
+    type: if
+    properties:
+      mode: Compare
+      left: ${CurrentPlatform}
+      operator: Equals
+      right: Windows
+    children:
+    - id: msvc
+      type: load-environment
+      properties:
+        source: VisualStudio
+  - id: build
+    type: run-flow
+    properties:
+      flow: BuildAndTest
+  - id: package
+    type: create-archive
+    properties:
+      source: build/dist/**
+      destination: artifacts/app-${Version}.zip
+
+- id: BuildAndTest
+  name: Build and test
+  description: Configure, compile, run unit tests with JUnit output, and stage the binary.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: configure
+    type: run-command
+    properties:
+      command: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=${Configuration}
+  - id: compile
+    type: run-command
+    properties:
+      command: cmake --build build
+  - id: unit-tests
+    type: run-command
+    properties:
+      command: ctest --test-dir build --output-on-failure --output-junit "${FlowbookDir}/.shunter/junit.xml"
+      timeout-seconds: 120
+      artifacts:
+      - path: "${FlowbookDir}/.shunter/junit.xml"
+        type: junit
+        name: Unit tests
+  - id: stage
+    type: run-command
+    properties:
+      command: cmake --install build --prefix build/dist

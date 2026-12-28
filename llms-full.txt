@@ -1505,7 +1505,7 @@ Source: https://getshunter.github.io/docs/migrate-ci/
 
 # Migrate an existing CI build to Shunter
 
-Give your coding agent the existing workflow, the repository, and a recent CI run to compare against. The agent moves portable build steps into a Flowbook you can run locally and in CI, while your CI provider keeps scheduling jobs, setting up runners, managing credentials, and publishing provider-specific outputs.
+Give your coding agent the existing workflow, the repository, and a recent CI run to compare against. The agent moves portable build steps into a Flowbook you can run locally and in CI, while your CI provider keeps scheduling jobs, setting up runners, managing credentials, and publishing provider-specific outputs. Once your build logic lives in a Flowbook, switching CI providers later only requires swapping the short wrapper.
 
 New to Shunter? Install `shunt` and try a local run first in the [Quick start](quick-start.md).
 
@@ -1516,7 +1516,9 @@ For the full agent-neutral task prompt, use [the migration prompt](agent-migrati
 Copy this short prompt into your agent and fill in the workflow path and baseline run:
 
 ```text title="Short migration prompt" wrap
-Migrate the build and test pipeline in <workflow path> to Shunter. Use <commit or CI run URL> as the baseline. Read the workflow, any scripts or reusable jobs it calls, and the project's build documentation. Identify what happens on success, failure, and each supported platform. Then add a Flowbook and a CI wrapper that can run beside the existing pipeline. Use the checked-in project scripts where they already express the build. Show how to validate and run the Flowbook locally. In your report, map every original job or step to its new location or explain why it is still in the original pipeline. Record the tests, artifacts, and failure paths you verified. Mark behavior you could not verify and name any decisions needed before switching the required CI checks.
+Read the Shunter authoring guide (https://getshunter.github.io/docs/for-agents/) and consult `shunt schema` (or https://getshunter.github.io/schema/flowbook.schema.json) before editing.
+
+Migrate the build and test pipeline in <workflow path> to Shunter. Use <commit or CI run URL> as the baseline. Read the workflow, any scripts or reusable jobs it calls, and the project's build documentation. Identify what happens on success, failure, and each supported platform. Then add a Flowbook and a CI wrapper that can run beside the existing pipeline. Use granular native Shunter tasks and checked-in project scripts where they already express the build. Validate with `shunt validate`, run locally with `shunt run <flowbook> --flow main --ci none --html-log .shunter/report.html`, and verify test counts in the JSON/HTML report. In your report, map every original job or step to its new location or explain why it is still in the original pipeline. Record the tests, artifacts, and failure paths you verified, mark behavior you could not verify, and name any decisions needed before switching required CI checks.
 ```
 
 Pick the closest [migration gallery example](migration-examples/README.md) and copy its structure and style. Follow [the first CI report walkthrough](ci.md#from-flowbook-to-your-first-ci-report) and keep the generated wrapper alongside the original CI until both match.
@@ -1532,6 +1534,7 @@ Pick the closest [migration gallery example](migration-examples/README.md) and c
    - Match the CI OS family and tool versions when possible (for example, Linux under WSL for an Ubuntu job).
    - Validate every Flowbook with `shunt validate <flowbook>`. From a clean checkout, run `shunt run <flowbook> --flow main --ci none --html-log .shunter/report.html` and inspect the HTML report to confirm the check, build, and test stages ran together.
    - Confirm the expected tests actually ran (check JSON `testResults` against the JUnit `<testcase>` count).
+   - Open the migrated Flowbook in the Shunter desktop app if you want to visually review the task tree, tweak individual task properties, or test single steps before pushing.
    - See [Windows shell, multiline commands, and validation rules](for-agents.md#validate-and-run-until-green) in the agent guide for full edge-case handling.
 4. **Compare old and new runs.** Run both pipelines on the same commit in separate workspaces. Compare matrix coverage, test names and outcomes, package contents, exit status, and logs/artifacts on failure. Deliberately break one test on a disposable branch to verify the migrated job fails and still publishes its report before switching required checks.
 
@@ -1615,7 +1618,7 @@ Use TinyXML2 at commit `8224e427b655b83dae5e2298f1e6919523a78737`. The upstream 
 | --- | --- |
 | Push, pull request, and manual triggers. Separate jobs per OS and CMake version. | The new GitHub workflow keeps those triggers and the Windows and Linux matrix entries. Keep the original macOS entries running in GitHub Actions. |
 | Checkout, MSVC environment on Windows, Ninja and the selected CMake version. | The wrapper sets up the same tools before invoking Shunter. |
-| Static and shared libraries in Debug and Release, with a static library suffix on Windows. | Four groups in the Flowbook configure, build, and test separate build directories. The wrapper passes the Windows suffix as a variable. |
+| Static and shared libraries in Debug and Release, with a static library suffix on Windows. | Four Flows (`static-dbg`, `shared-dbg`, `static-rel`, `shared-rel`, called via `run-flow`) configure, build, and test separate build directories. The wrapper passes the Windows suffix as a variable. |
 | Install all four variants into one prefix and test that consumers can find them. | The Flowbook preserves install order and runs all four consumer checks against the same prefix. |
 
 1. Check out the pinned commit in a fresh clone. Copy the [TinyXML2 Flowbook](migration-examples/tinyxml2/tinyxml2.flowbook) to the root as `tinyxml2.flowbook`. Use Ninja and the CMake version from the matrix entry you want to reproduce.
@@ -1747,7 +1750,7 @@ Source: https://getshunter.github.io/docs/reports/
 
 Every Shunter run — local or in CI — produces a single, self-contained HTML report with no server, account, or SaaS dashboard required. Open it straight from a GitHub Actions job summary, attach it to a bug report, or inspect it offline in any browser.
 
-**[Open the live TinyXML2 C++/CMake report](https://getshunter.github.io/examples/tinyxml2-report.html)** (27 tasks across 7 nested Flows, JUnit test results, artifacts, and failures) or the shorter **[Build Widget example](https://getshunter.github.io/examples/build-report.html)** to explore a real failed build with its task tree, console output, timing chart, variables, and host context.
+**[Open the live TinyXML2 C++/CMake report](https://getshunter.github.io/examples/tinyxml2-report.html)** (27 tasks across 7 nested Flows, JUnit test results, artifacts, and failures), the passing **[Shunter CMake CI report](https://getshunter.github.io/examples/shunter-cmake-report.html)** (MSVC environment loading, nested `BuildAndTest` Flow, JUnit tests, and archiving), or the shorter **[Build Widget example](https://getshunter.github.io/examples/build-report.html)** to explore a real build with its task tree, console output, timing chart, variables, and host context.
 
 ## Why a self-contained HTML report
 
@@ -1755,14 +1758,15 @@ Traditional CI logs dump thousands of lines of flat console text into a single s
 
 - **Zero infrastructure:** one portable `.html` file with inline styles, interactive filtering, search, and built-in Light/Dark themes.
 - **Same view locally and in CI:** the report you open on your workstation after `shunt run` has the exact same layout as the artifact uploaded by CI.
-- **Immediate failure triage:** jump straight to failed tasks — including continued `on-failure: ContinueAndFail` checks — without hunting through passing output.
+- **Immediate failure triage:** jump straight to failed tasks — including continued `on-failure: ContinueAndFail` checks — and copy exact re-run commands without hunting through passing output.
+- **Built for both humans and coding agents:** humans explore the interactive HTML report, while coding agents can inspect the companion `.json` sidecar (`runStatus`, failed task IDs, and `testResults`) without scraping raw console logs.
 
 ## What’s inside the report
 
 | Tab | What it shows |
 | --- | --- |
-| **Execution** | Resizable Flow outline tree with **All tasks** / **Failed only** filters, search across task names and captured output, grouped loop iterations, and a detail pane showing the command, working directory, exit code, retry attempts, and searchable console output (**Find error**, **Last error**, **Copy output**, **Wrap lines**). |
-| **Failures** | Dedicated triage view collecting every failure in the run (including continued check failures), paired with a top-of-report **Review failures** banner. |
+| **Execution** | Resizable Flow outline tree with **All tasks** / **Failed only** filters, search across task names and captured output, grouped loop iterations, copyable per-task re-run commands (`Bash`, `PowerShell`, `cmd.exe`), and a detail pane showing the command, working directory, exit code, retry attempts, and searchable console output (**Find error**, **Last error**, **Copy output**, **Wrap lines**). |
+| **Failures** | Dedicated triage view collecting every failure in the run (including continued check failures) with copyable re-run commands, paired with a top-of-report **Review failures** banner. |
 | **Timing** | Elapsed-time waterfall chart showing when each task started, how long it ran, where parallel tasks overlapped, and which step failed (highlighted in red). |
 | **Test results** | Parsed JUnit, TRX, and NUnit test counts, pass/fail breakdown, and failure details attached to the test task. *(Shown when the run collects test-result artifacts.)* |
 | **Artifacts** | Declared project artifacts and paths staged by the run. *(Shown when the run declares artifacts.)* |
@@ -1859,7 +1863,7 @@ Built-in light (`:root`) and dark (`[data-theme="dark"]`) styles use CSS custom 
 
 Alongside the `.html` report, `shunt` writes companion files sharing the same stem:
 
-- **`.json`** — structured run status (`runStatus`, `errorMessage`), per-task status, exit codes, retry attempts, variables, machine settings provenance, timings, and `testResults` counts. Ideal for scripts and AI agent validation loops.
+- **`.json`** — structured run status (`runStatus`, `errorMessage`), per-task status, exit codes, retry attempts, variables, machine settings provenance, timings, and `testResults` counts. Ideal for scripts and AI agent validation loops (letting agents confirm every expected test ran and pinpoint failing tasks without parsing raw logs).
 - **`.md`** — concise Markdown summary used by `shunt publish-summary` and CI job summaries.
 - **`.junit`** — sanitized JUnit XML when test results are collected.
 
