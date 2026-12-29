@@ -3103,6 +3103,26 @@
                     "description": "PowerShell code to execute in the task.",
                     "markdownDescription": "PowerShell code to execute in the task."
                   },
+                  "expand-variables": {
+                    "oneOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "true",
+                          "false"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\$\\{[^}]+\\}$"
+                      }
+                    ],
+                    "description": "Expand ${Name}, $env{NAME}, and $settings{key} in inline scripts before execution. Disable when using native PowerShell ${...} braced variable syntax.",
+                    "markdownDescription": "Expand ${Name}, $env{NAME}, and $settings{key} in inline scripts before execution. Disable when using native PowerShell ${...} braced variable syntax."
+                  },
                   "parameters": {
                     "type": "string",
                     "description": "Arguments passed to the script file or inline script (received via $args or param(...)).",
